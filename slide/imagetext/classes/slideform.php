@@ -16,7 +16,17 @@
 
 namespace slidetype_imagetext;
 
+/**
+ * Slideform class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideform extends \mod_slides\form\general_slide_form {
+    /**
+     * Definition.
+     */
     public function definition() {
 
         // Callback to the parent is important. setup the context and other info.
@@ -28,26 +38,43 @@ class slideform extends \mod_slides\form\general_slide_form {
 
         $mform->addElement('header', 'slidesettings', get_string('pluginname', 'slidetype_imagetext'));
         $mform->setExpanded('slidesettings');
-        // // Introcontent options.
-        // $options = slides_get_editor_options($this->context);
-        // $mform->addElement('editor', 'introcontent', get_string('content', 'mod_slides'), $options);
 
         // Content 1.
-        $mform->addElement('editor', 'content[1]', get_string('content', 'slidetype_imagetext', 1), ['rows' => 10], slides_get_editor_options($this->context));
-        // $mform->addElement('filemanager', 'contentaudio[1]', get_string('contentaudio', 'slidetype_imagetext', 1), null, nctimagetext_get_file_options(['audio']));
+        $mform->addElement(
+            'editor',
+            'content[1]',
+            get_string('content', 'slidetype_imagetext', 1),
+            ['rows' => 10],
+            slides_get_editor_options($this->context),
+        );
 
         // Content 2.
-        $mform->addElement('editor', 'content[2]', get_string('content', 'slidetype_imagetext', 2), ['rows' => 10], slides_get_editor_options($this->context));
-        // $mform->addElement('filemanager', 'contentaudio[2]', get_string('contentaudio', 'slidetype_imagetext', 2), null, nctimagetext_get_file_options(['audio']));
+        $mform->addElement(
+            'editor',
+            'content[2]',
+            get_string('content', 'slidetype_imagetext', 2),
+            ['rows' => 10],
+            slides_get_editor_options($this->context),
+        );
 
         // Content 3.
-        $mform->addElement('editor', 'content[3]', get_string('content', 'slidetype_imagetext', 3), ['rows' => 10], slides_get_editor_options($this->context));
-        // $mform->addElement('filemanager', 'contentaudio[3]', get_string('contentaudio', 'slidetype_imagetext', 3), null, nctimagetext_get_file_options(['audio']));
-
+        $mform->addElement(
+            'editor',
+            'content[3]',
+            get_string('content', 'slidetype_imagetext', 3),
+            ['rows' => 10],
+            slides_get_editor_options($this->context),
+        );
 
         // Intro image.
         $fileoptions = slides_get_file_options();
-        $mform->addElement('filemanager', 'contentimage', get_string('contentimage', 'slidetype_imagetext'), 'contentimage', $fileoptions);
+        $mform->addElement(
+            'filemanager',
+            'contentimage',
+            get_string('contentimage', 'slidetype_imagetext'),
+            'contentimage',
+            $fileoptions,
+        );
 
         $mform->addElement('text', 'additional[contentimageheight]', get_string('contentimageheight', 'slidetype_imagetext'), null);
         $mform->setType('additional[contentimageheight]', PARAM_INT);
@@ -57,7 +84,6 @@ class slideform extends \mod_slides\form\general_slide_form {
             slideinstance::IMAGELEFT => get_string('left', 'slidetype_imagetext'),
         ];
         $mform->addElement('select', 'additional[imagedirection]', get_string('imagedirection', 'slidetype_imagetext'), $sides);
-
 
         $this->include_listen_options(3);
 
@@ -70,10 +96,10 @@ class slideform extends \mod_slides\form\general_slide_form {
 
     /**
      * Set the default image height.
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public function definition_after_data() {
         $mform = $this->_form;
 
@@ -82,21 +108,20 @@ class slideform extends \mod_slides\form\general_slide_form {
             $defaultimageheight = get_config('slides', 'imageheight');
             $mform->setDefault('additional[contentimageheight]', $defaultimageheight ?: 600);
         }
-
     }
     /**
      * Undocumented function
      *
-     * @param [type] $data
+     * @param mixed $data
+     * @param array $areas
      * @return void
      */
-    protected function prepare_additional_file_editors(&$data, array $areas=[]) {
+    protected function prepare_additional_file_editors(&$data, array $areas = []) {
         global $DB;
 
         parent::prepare_additional_file_editors($data, $areas);
 
         if (!empty($data->slideinstanceid)) {
-
             // Get the contents of the image and text.
             $contents = $DB->get_records('slidetype_imagetext', ['slideinstanceid' => $data->slideinstanceid]);
 
@@ -105,10 +130,15 @@ class slideform extends \mod_slides\form\general_slide_form {
 
                 $filearea = 'imagetextcontent_';
                 foreach ($contents as $content) {
-
                     $draftitemid = file_get_submitted_draft_itemid("content[$i]");
-                    $contenttext = file_prepare_draft_area($draftitemid, $this->context->id, 'mod_slides',
-                        $filearea . $i, $data->slideinstanceid, slides_get_editor_options($this->context), $content->content
+                    $contenttext = file_prepare_draft_area(
+                        $draftitemid,
+                        $this->context->id,
+                        'mod_slides',
+                        $filearea . $i,
+                        $data->slideinstanceid,
+                        slides_get_editor_options($this->context),
+                        $content->content
                     );
 
                     $format = $content->contentformat;
@@ -123,5 +153,4 @@ class slideform extends \mod_slides\form\general_slide_form {
             }
         }
     }
-
 }

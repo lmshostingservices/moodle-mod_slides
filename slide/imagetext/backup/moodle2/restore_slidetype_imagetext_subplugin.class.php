@@ -28,8 +28,13 @@
  * Provides the necessary information needed to restore element_h5p subplugin.
  */
 class restore_slidetype_imagetext_subplugin extends restore_subplugin {
+    /**
+     * Define slides subplugin structure.
+     *
+     * @return mixed
+     */
     protected function define_slides_subplugin_structure() {
-        $paths = array();
+        $paths = [];
 
         $elementname = $this->get_namefor('instance');
         $elementpath = $this->get_pathfor('/slidetype_imagetext');
@@ -38,6 +43,11 @@ class restore_slidetype_imagetext_subplugin extends restore_subplugin {
         return $paths;
     }
 
+    /**
+     * Process slidetype imagetext instance.
+     *
+     * @param mixed $data
+     */
     public function process_slidetype_imagetext_instance($data) {
         global $DB;
 
@@ -48,7 +58,7 @@ class restore_slidetype_imagetext_subplugin extends restore_subplugin {
 
         $newid = $DB->insert_record('slidetype_imagetext', $data);
 
-        $this->set_mapping('slidetype_imagetext_'.$oldid, $oldslideinstanceid, $newid);
+        $this->set_mapping('slidetype_imagetext_' . $oldid, $oldslideinstanceid, $newid);
 
         // Restore related files.
         $files = mod_slides\helper::backup_get_relatedfiles('imagetext');

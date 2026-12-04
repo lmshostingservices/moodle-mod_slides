@@ -19,12 +19,22 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace slidetype_imageposter;
 
+/**
+ * Slideform class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideform extends \mod_slides\form\general_slide_form {
+    /**
+     * Definition.
+     */
     public function definition() {
 
         // Callback to the parent is important. setup the context and other info.
@@ -38,15 +48,9 @@ class slideform extends \mod_slides\form\general_slide_form {
         $mform->setExpanded('slidesettings');
 
         // Introcontent options.
-        /* $options = slides_get_editor_options($this->context);
-        $mform->addElement('editor', 'introcontent', get_string('content', 'mod_slides'), $options);
- */
         // Intro image.
         $fileoptions = slides_get_file_options();
         $mform->addElement('filemanager', 'posterimage', get_string('posterimage', 'mod_slides'), 'posterimage', $fileoptions);
-
-        /* $mform->addElement('text', 'posterimageheight', get_string('posterimage', 'mod_slides'), null);
-        $mform->setType('introimageheight', PARAM_INT); */
 
         $this->include_listen_options(1);
 
@@ -56,5 +60,4 @@ class slideform extends \mod_slides\form\general_slide_form {
 
         $this->add_action_buttons();
     }
-
 }

@@ -34,7 +34,7 @@ class restore_slides_activity_structure_step extends restore_activity_structure_
      * Restore steps structure definition.
      */
     protected function define_structure() {
-        $paths = array();
+        $paths = [];
 
         $userinfo = $this->get_setting_value('userinfo');
 
@@ -42,28 +42,31 @@ class restore_slides_activity_structure_step extends restore_activity_structure_
         $element = new restore_path_element('slides', '/activity/slides');
         $paths[] = $element;
 
-        // Restore elements.
-        // $elements = new restore_path_element('slides_type',
-        //     '/activity/slides/slidetype/slides_type');
-        // $paths[] = $elements;
-
         if ($userinfo) {
             // Per-slide completion (slides_slide_completion table).
-            $paths[] = new restore_path_element('slides_slide_completion',
-                '/activity/slides/slideviews/slides_slide_completion');
+            $paths[] = new restore_path_element(
+                'slides_slide_completion',
+                '/activity/slides/slideviews/slides_slide_completion'
+            );
             // Overall activity completion (slides_completion table).
-            $paths[] = new restore_path_element('slides_completion',
-                '/activity/slides/slidescompletion/slides_completion');
+            $paths[] = new restore_path_element(
+                'slides_completion',
+                '/activity/slides/slidescompletion/slides_completion'
+            );
         }
 
-        $paths[] = new restore_path_element('slides_slide',
-        '/activity/slides/slide/slides_slide');
+        $paths[] = new restore_path_element(
+            'slides_slide',
+            '/activity/slides/slide/slides_slide'
+        );
 
         $this->add_subplugin_structure('slidetype', $element);
 
         // Restor general options of element instance.
-        $paths[] = new restore_path_element('slides_options',
-            '/activity/slides/slidesopitons/slides_options');
+        $paths[] = new restore_path_element(
+            'slides_options',
+            '/activity/slides/slidesopitons/slides_options'
+        );
 
         // Return the paths wrapped into standard activity structure.
         return $this->prepare_activity_structure($paths);
@@ -91,19 +94,6 @@ class restore_slides_activity_structure_step extends restore_activity_structure_
      * @param object $data The data in object form
      * @return void
      */
-    /* protected function process_slides_type($data) {
-        global $DB;
-
-        $data = (object) $data;
-
-        // If already element inserted during the plugin installation then use the current element id.
-        $elementid = $DB->get_field('slides_type', 'id', ['shortname' => $data->shortname]);
-        if (!$elementid) {
-            // If not inserted then create new one.
-            $elementid = $DB->insert_record('slides_type', $data);
-        }
-        $this->set_mapping('slidetype', $data->shortname, $data->shortname);
-    } */
 
     /**
      * Process slides users records.
@@ -137,7 +127,6 @@ class restore_slides_activity_structure_step extends restore_activity_structure_
         foreach ($lists as $list) {
             $DB->set_field($tablename, 'slideinstanceid', $newslideid, ['id' => $list->newitemid]);
         }
-
     }
 
     /**

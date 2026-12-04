@@ -34,38 +34,38 @@ class backup_slides_activity_structure_step extends backup_activity_structure_st
         $userinfo = $this->get_setting_value('userinfo');
 
         // Define each element separated - table fields.
-        $slides = new backup_nested_element('slides', array('id'), array(
+        $slides = new backup_nested_element('slides', ['id'], [
             'course', 'name', 'intro', 'introformat', 'containerheight', 'autotextsize',
             'completionendreach', 'timecreated', 'timemodified',
-        ));
+        ]);
 
         $content = new backup_nested_element('slide');
-        $slidescontent = new backup_nested_element('slides_slide', array('id'), array(
+        $slidescontent = new backup_nested_element('slides_slide', ['id'], [
             'slidesid', 'slidetype', 'name', 'title', 'titleformat', 'sortorder', 'status',
             'additional', 'dynamiccontent', 'dynamiccontentformat', 'timecreated', 'timemodified',
-        ));
+        ]);
 
         $this->add_subplugin_structure('slidetype', $slides, true);
 
         $options = new backup_nested_element('slidesopitons');
-        $slidesoptions = new backup_nested_element('slides_options', array('id'), array(
+        $slidesoptions = new backup_nested_element('slides_options', ['id'], [
             'slidetype', 'slideinstanceid', 'audiosplitmethod', 'audiotime', 'fontstyle',
             'animation', 'imageanimation', 'forcelisten', 'forcenext', 'listenduration',
             'timecreated', 'timemodified',
-        ));
+        ]);
 
         // Per-slide user completion: maps to slides_slide_completion table.
         $slideviews = new backup_nested_element('slideviews');
-        $slideviewscompletion = new backup_nested_element('slides_slide_completion', array('id'), array(
+        $slideviewscompletion = new backup_nested_element('slides_slide_completion', ['id'], [
             'slideinstanceid', 'userid', 'contentscount', 'viewed', 'completion',
             'additional', 'timemodified',
-        ));
+        ]);
 
         // Overall activity completion: maps to slides_completion table.
         $completion = new backup_nested_element('slidescompletion');
-        $slidescompletion = new backup_nested_element('slides_completion', array('id'), array(
+        $slidescompletion = new backup_nested_element('slides_completion', ['id'], [
             'slidesid', 'userid', 'slidecount', 'slideviewed', 'completion', 'timecreated',
-        ));
+        ]);
 
         $slides->add_child($slideviews);
         $slideviews->add_child($slideviewscompletion);
@@ -80,8 +80,8 @@ class backup_slides_activity_structure_step extends backup_activity_structure_st
         $options->add_child($slidesoptions);
 
         // Define sources.
-        $slides->set_source_table('slides', array('id' => backup::VAR_ACTIVITYID));
-        $slidescontent->set_source_table('slides_slide', array('slidesid' => backup::VAR_PARENTID));
+        $slides->set_source_table('slides', ['id' => backup::VAR_ACTIVITYID]);
+        $slidescontent->set_source_table('slides_slide', ['slidesid' => backup::VAR_PARENTID]);
 
         $sql = 'SELECT co.* FROM {slides_slide} cc
                 JOIN {slides_options} co ON co.slideinstanceid = cc.id
@@ -96,8 +96,10 @@ class backup_slides_activity_structure_step extends backup_activity_structure_st
             $slideviewscompletion->set_source_sql($sql, ['slidesid' => backup::VAR_PARENTID]);
             $slideviewscompletion->annotate_ids('user', 'userid');
 
-            $slidescompletion->set_source_table('slides_completion',
-                array('slidesid' => backup::VAR_PARENTID));
+            $slidescompletion->set_source_table(
+                'slides_completion',
+                ['slidesid' => backup::VAR_PARENTID]
+            );
             $slidescompletion->annotate_ids('user', 'userid');
         }
 

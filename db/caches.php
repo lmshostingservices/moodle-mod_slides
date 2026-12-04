@@ -20,13 +20,15 @@
  * @package    mod_slides
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author     LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+defined('MOODLE_INTERNAL') || die();
 
 $definitions = [
 
     'webfonts' => [
-        'mode' => cache_store::MODE_APPLICATION
+        'mode' => cache_store::MODE_APPLICATION,
     ],
     // Result of the "ffmpeg -version" probe, so it is not shelled out on every request.
     'ffmpegcheck' => [

@@ -40,9 +40,9 @@ class backup_slidetype_summary_subplugin extends backup_subplugin {
         $subplugin = $this->get_subplugin_element();
         $summary = new backup_nested_element($this->get_recommended_name());
 
-        $subpluginsummary = new backup_nested_element('slidetype_summary', array('id'), array(
+        $subpluginsummary = new backup_nested_element('slidetype_summary', ['id'], [
             'slideinstanceid', 'content', 'contentformat', 'timemodified',
-        ));
+        ]);
 
         // Connect XML elements into the tree.
         $subplugin->add_child($summary);
@@ -56,13 +56,7 @@ class backup_slidetype_summary_subplugin extends backup_subplugin {
         $subpluginsummary->set_source_sql($sql, ['slidesid' => backup::VAR_PARENTID]);
 
         // Include file areas.
-        /* $filearea = "summarycontent_";
-
-        foreach (range(1, 10) as $index) {
-            $subpluginsummary->annotate_files('mod_slides', $filearea . $index, null);
-        } */
 
         return $subplugin;
     }
-
 }

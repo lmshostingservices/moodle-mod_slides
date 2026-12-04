@@ -19,49 +19,68 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slides;
 
 use stdClass;
 
+/**
+ * Autohelper class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class autohelper {
+    /** @var mixed Data. */
     protected $data;
 
+    /** @var mixed Context. */
     protected $context;
 
+    /** Silence onesecond. */
     public const SILENCE_ONESECOND = "1.0";
 
+    /** Silence twosecond. */
     public const SILENCE_TWOSECOND = "2.0";
 
+    /** Silence threesecond. */
     public const SILENCE_THREESECOND = "3.0";
 
 
+    /** @var mixed Slide. */
     protected $slide;
 
+    /** @var mixed Slideform. */
     protected $slideform;
 
+    /**
+     * Constructor.
+     *
+     * @param mixed $context
+     */
     public function __construct($context) {
         $this->context = $context;
     }
 
+    /**
+     * Update module files.
+     *
+     * @param mixed $data
+     * @param mixed $slideobj
+     * @param mixed $mform
+     */
     public function update_module_files($data, $slideobj, $mform) {
 
         $this->slide = $slideobj;
 
         $this->slideform = $mform;
-        /* if (!empty($data->dynamicaudio)) {
-            file_save_draft_area_files(
-                $data->dynamicaudio, $this->context->id, 'mod_slides', 'dynamicaudio', 0, slides_get_file_options(['audio'])
-            );
-        }
- */
         if (property_exists($data, 'updatedynamic')) {
             // Split both audio and content.
             $this->init_content_split($data);
             $this->init_audio_split($data);
-
         } else if (property_exists($data, 'splitcontent')) {
             // Split the content only.
             $this->init_content_split($data);
@@ -69,12 +88,17 @@ class autohelper {
             // Split the audio only.
             $this->init_audio_split($data);
         } else {
-
             $this->slide->update_slide($data);
             $this->slideform->post_update_files_editors($data, $this->slide);
         }
     }
 
+    /**
+     * Init content split.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
     protected function init_content_split(&$data) {
 
         $contents = self::split_content($data->dynamiccontent);
@@ -87,13 +111,11 @@ class autohelper {
         $instancecount = 0;
 
         for ($i = 0; $i <= count($contents); $i++) {
-
             if ($instancecount > $maxslide) {
                 break;
             }
 
             if (isset($contents[$i]) && $contents[$i]['type'] == 'heading') {
-
                 $instancecount++;
 
                 if ($instancecount > $maxslide) {
@@ -101,12 +123,11 @@ class autohelper {
                 }
 
                 $slide[$instancecount] = ['title' => [
-                    'text' => $contents[$i]['text'], 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid()]
+                    'text' => $contents[$i]['text'], 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid()],
                 ];
-
             } else if (isset($contents[$i]['text'])) {
-
-                // Once the max content is reached for the instance, stop adding to current instance. Store as new instance without title.
+                // Once the max content is reached for the instance, stop adding to current instance. Store as new
+                // instance without title.
                 if (!empty($slide[$instancecount]['contents']) && count($slide[$instancecount]['contents']) >= $contentcount) {
                     $instancecount++;
                     if ($instancecount > $maxslide) {
@@ -115,7 +136,7 @@ class autohelper {
                 }
 
                 $slide[$instancecount]['contents'][] = [
-                    'text' => $contents[$i]['text'] ?? '', 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid()
+                    'text' => $contents[$i]['text'] ?? '', 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid(),
                 ];
             }
         }
@@ -126,7 +147,6 @@ class autohelper {
         $data->slidelist = []; // Store all the created contents for audio split.
 
         foreach ($slide as $key => $split) {
-
             if (empty($split['title']) && empty($split['contents'])) {
                 continue;
             }
@@ -154,7 +174,6 @@ class autohelper {
             if (empty($slideinstanceid) && isset($data->slideinstanceid)) {
                 $data->slideinstanceid = 0;
             }
-
         }
 
         $data->submitbutton = 1;
@@ -164,7 +183,7 @@ class autohelper {
     /**
      * Get the tab file from the file system.
      *
-     * @param string $filearea
+     * @param int $itemid
      * @return stored_file
      */
     public function get_audio_file(int $itemid) {
@@ -181,29 +200,39 @@ class autohelper {
         return false;
     }
 
+    /**
+     * Init audio split.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
     protected function init_audio_split($data) {
         global $CFG;
 
-        // print_obj($data);exit;
+        // Print_obj($data);exit;
         // Split the audio.
         $file = $this->get_audio_file($data->slideinstanceid ?? 0);
 
         if (!empty($file)) {
-
             $tempdir = make_temp_directory('slides');
             if (!is_dir($tempdir)) {
                 $tempdir = $CFG->dirroot . '/mod/slides/pix/temp';
             }
 
-            if (!$file->copy_content_to($tempdir . '/'. $file->get_filename())) {
+            if (!$file->copy_content_to($tempdir . '/' . $file->get_filename())) {
                 $data->submitbutton = 1;
                 $data->return = 0;
                 return false;
             }
 
-            $copiedfile = $tempdir . '/'. $file->get_filename();
+            $copiedfile = $tempdir . '/' . $file->get_filename();
 
-            if (isset($data->audiosplitmethod) && $data->audiosplitmethod == 1 && isset($data->audiotime) && !empty($data->audiotime)) {
+            if (
+                isset($data->audiosplitmethod)
+                && $data->audiosplitmethod == 1
+                && isset($data->audiotime)
+                && !empty($data->audiotime)
+            ) {
                 $times = $data->audiotime;
                 self::audio_split($copiedfile, $times);
             } else {
@@ -237,9 +266,7 @@ class autohelper {
 
             $counter = 1;
             foreach ($list as $slideindex => $slide) {
-
                 foreach ($slide->content as $contentindex => $content) {
-
                     if (empty($content['text'])) {
                         continue;
                     }
@@ -248,42 +275,51 @@ class autohelper {
                     $outputfile = $tempdir . '/content-' . $counter . '.mp3';
 
                     if (file_exists($outputfile)) {
-
                         $newfile['filename'] = $filename . "-" . time() . ".mp3";
                         $newfile['filearea'] = $filename;
                         $newfile['itemid'] = $slide->slideinstanceid;
 
                         // Clear the existing area files to move the new split audios.
-                        $fs->delete_area_files($newfile['contextid'], $newfile['component'], $newfile['filearea'], $slide->slideinstanceid);
+                        $fs->delete_area_files(
+                            $newfile['contextid'],
+                            $newfile['component'],
+                            $newfile['filearea'],
+                            $slide->slideinstanceid,
+                        );
 
                         // Create a file record in filestorage, from the saved split audio.
                         $stfile = $fs->create_file_from_pathname($newfile, $outputfile);
 
                         // Remove the split one from temp, otherwise the upcoming split audios are not replaced.
-                        // unlink($outputfile);
+                        // unlink($outputfile);.
 
                         $counter++;
-
                     }
                 }
             }
 
             // Clear up the temp directory.
-            // unlink($copiedfile);
+            // unlink($copiedfile);.
         }
-
 
         $data->submitbutton = 1;
         $data->return = 0;
     }
 
+    /**
+     * Audio detect silencetime.
+     *
+     * @param mixed $file
+     * @param mixed $contentcount
+     * @return mixed
+     */
     public static function audio_detect_silencetime($file, $contentcount) {
 
         // Get the configured silence seconds.
         $silenceseconds = get_config('slides', 'audiosilenceduration');
         $silenceseconds = $silenceseconds ?: self::SILENCE_ONESECOND;
 
-        $cmd = ' -i ' . escapeshellarg($file) . ' -af silencedetect=n=-15dB:d='. escapeshellarg($silenceseconds) .' -f null -';
+        $cmd = ' -i ' . escapeshellarg($file) . ' -af silencedetect=n=-15dB:d=' . escapeshellarg($silenceseconds) . ' -f null -';
 
         $cmd = self::build_ffmpeg_cmd($cmd);
 
@@ -293,13 +329,12 @@ class autohelper {
         $ffmpeg = exec($cmd . ' 2>&1', $output);
 
         if ($output) {
-
             // Find the duration of audio file.
             foreach ($output as $line) {
                 $matches = '';
                 // Extract the duration using regex.
                 if (preg_match('/Duration:\s([0-9]{2}):([0-9]{2}):([0-9]{2})\.([0-9]{2})/', $line, $matches)) {
-                    // Check if duration was found
+                    // Check if duration was found.
                     if (isset($matches[1], $matches[2], $matches[3], $matches[4])) {
                         $hours = $matches[1];
                         $minutes = $matches[2];
@@ -316,7 +351,6 @@ class autohelper {
             $i = 0;
             $silences = [];
             foreach ($output as $line) {
-
                 if (preg_match('/silence_start:\s([0-9.]+)/', $line, $matches)) {
                     $i++;
                     $silences[$i]['start'] = $matches[1] > 0 ? $matches[1] : 0;
@@ -353,7 +387,7 @@ class autohelper {
                 }
             }
 
-            // Set end time for the last segment if it exists
+            // Set end time for the last segment if it exists.
             if (isset($times[$i])) {
                 $times[$i]['end'] = $duration; // Use the total duration as the end time.
             }
@@ -370,6 +404,8 @@ class autohelper {
     /**
      * Audio split.
      *
+     * @param mixed $file
+     * @param mixed $times
      * @return void
      */
     public static function audio_split($file, $times) {
@@ -384,7 +420,6 @@ class autohelper {
         }
 
         foreach ($times as $k => $time) {
-
             if (!isset($time['start']) || !isset($time['end'])) {
                 continue;
             }
@@ -393,7 +428,17 @@ class autohelper {
             $end = $time['end'];
 
             $outputfile = $tempdir . "/content-$counter.mp3";
-            $cmd = self::build_ffmpeg_cmd("-y -i " . escapeshellarg($file) . " -ss " . escapeshellarg($start) . " -to " . escapeshellarg($end) . " -c copy ". escapeshellarg($outputfile) . " 2>&1");
+            $cmd = self::build_ffmpeg_cmd(
+                "-y -i "
+                . escapeshellarg($file)
+                . " -ss "
+                . escapeshellarg($start)
+                . " -to "
+                . escapeshellarg($end)
+                . " -c copy "
+                . escapeshellarg($outputfile)
+                . " 2>&1"
+            );
 
             $nn = exec($cmd);
             $counter++;
@@ -435,8 +480,6 @@ class autohelper {
         // Remove empty tags.
         $split = array_values(array_filter($split, fn($v) => strlen(trim(strip_tags($v))) >= 1));
 
-        // $heads = array_filter($split, fn($a) => self::is_heading($a));
-
         $result = (object) ['title' => '', 'contents' => []];
         // No title.
         // Given content is odd number, then use the first element as title otherwise pair the elements.
@@ -449,7 +492,7 @@ class autohelper {
             if (empty($text)) {
                 continue;
             }
-            $content[] = ['type' => self::is_heading($text) ? 'heading':'content', 'text' => $text];
+            $content[] = ['type' => self::is_heading($text) ? 'heading' : 'content', 'text' => $text];
         }
 
         return $content;
@@ -498,7 +541,11 @@ class autohelper {
 
         $ffmpegpath = get_config('slides', 'ffmpegpath');
 
-        if (!str_ends_with($ffmpegpath, 'ffmpeg') && !str_ends_with($ffmpegpath, 'ffmpeg.exe') && !str_ends_with($ffmpegpath, '/ffmpeg/')) {
+        if (
+            !str_ends_with($ffmpegpath, 'ffmpeg')
+            && !str_ends_with($ffmpegpath, 'ffmpeg.exe')
+            && !str_ends_with($ffmpegpath, '/ffmpeg/')
+        ) {
             $ffmpegpath .= 'ffmpeg';
         }
 
@@ -516,7 +563,6 @@ class autohelper {
     protected static function build_ffmpeg_cmd($cmd) {
         $path = self::get_ffmpeg_path();
 
-        return $path. " " . $cmd;
+        return $path . " " . $cmd;
     }
-
 }

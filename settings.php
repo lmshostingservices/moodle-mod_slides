@@ -20,7 +20,7 @@
  * @package    mod_slides
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author     LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die;
@@ -30,22 +30,32 @@ defined('MOODLE_INTERNAL') || die;
 // on most page loads for admins and must stay cheap: the FFmpeg probe below shells
 // out to an external binary.
 if ($hassiteconfig && $ADMIN->fulltree) {
-
-    $settings->add(new admin_setting_heading('mod_slides/slidesdefaults', get_string('modeditdefaults', 'admin'), get_string('condifmodeditdefaults', 'admin')));
+    $settings->add(new admin_setting_heading(
+        'mod_slides/slidesdefaults',
+        get_string('modeditdefaults', 'admin'),
+        get_string('condifmodeditdefaults', 'admin'),
+    ));
 
     $settings->add(new admin_setting_configtext(
         'slides/imageheight',
         get_string('imageheight', 'slides'),
-        get_string('imageheightdesc', 'slides'), 600, PARAM_INT)
-    );
+        get_string('imageheightdesc', 'slides'),
+        600,
+        PARAM_INT
+    ));
 
     // FFmpeg path.
     $ffmpegpath = mod_slides\autohelper::get_ffmpeg_path();
     $settings->add(new admin_setting_configexecutable(
         'slides/ffmpegpath',
         get_string('ffmpegpath', 'slides'),
-        get_string('ffmpegpathdesc', 'slides', ['p' => $ffmpegpath, 'e' => mod_slides\autohelper::is_ffmpeg_installed() ? '' : 'not']), '')
-    );
+        get_string(
+            'ffmpegpathdesc',
+            'slides',
+            ['p' => $ffmpegpath, 'e' => mod_slides\autohelper::is_ffmpeg_installed() ? '' : 'not'],
+        ),
+        ''
+    ));
 
     // Time duration split config.
     $options = [
@@ -56,6 +66,8 @@ if ($hassiteconfig && $ADMIN->fulltree) {
     $settings->add(new admin_setting_configselect(
         'slides/audiosilenceduration',
         get_string('silenceduration', 'slides'),
-        get_string('silencedurationdesc', 'slides'), mod_slides\autohelper::SILENCE_ONESECOND, $options)
-    );
+        get_string('silencedurationdesc', 'slides'),
+        mod_slides\autohelper::SILENCE_ONESECOND,
+        $options
+    ));
 }

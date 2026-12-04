@@ -19,21 +19,53 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slides;
 
+/**
+ * Dynamicsplit interface interface.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 interface dynamicsplit_interface {
+    /**
+     * Split head count.
+     *
+     * @return int
+     */
+    public function split_head_count(): int;
 
-    public function split_head_count() : int;
+    /**
+     * Split content count.
+     *
+     * @return int
+     */
+    public function split_content_count(): int;
 
-    public function split_content_count() : int;
+    /**
+     * Split maxinstance count.
+     *
+     * @return int
+     */
+    public function split_maxinstance_count(): int;
 
-    public function split_maxinstance_count() : int;
+    /**
+     * Split dynamic content.
+     *
+     * @param mixed $content
+     * @param mixed $mform
+     * @return void
+     */
+    public function split_dynamic_content($content, $mform): void;
 
-    public function split_dynamic_content($content, $mform) : void;
-
-    public function supports_autosplit() : bool;
-
+    /**
+     * Supports autosplit.
+     *
+     * @return bool
+     */
+    public function supports_autosplit(): bool;
 }

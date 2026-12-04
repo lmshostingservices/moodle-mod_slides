@@ -47,4 +47,4 @@ export const forceListen = {
 export default {
     SELECTORS: SELECTORS,
     forceListen: forceListen
-}
+};

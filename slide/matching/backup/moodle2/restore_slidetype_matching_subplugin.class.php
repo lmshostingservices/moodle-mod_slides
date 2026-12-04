@@ -34,7 +34,7 @@ class restore_slidetype_matching_subplugin extends restore_subplugin {
      */
     protected function define_slides_subplugin_structure() {
 
-        $paths = array();
+        $paths = [];
 
         $slide = $this->get_namefor('instance');
         // We used get_recommended_name() so this works.
@@ -59,7 +59,7 @@ class restore_slidetype_matching_subplugin extends restore_subplugin {
 
         $newid = $DB->insert_record('slidetype_matching', $data);
 
-        $this->set_mapping('slidetype_matching_'.$oldid, $oldslideinstanceid, $newid);
+        $this->set_mapping('slidetype_matching_' . $oldid, $oldslideinstanceid, $newid);
 
         $files = mod_slides\helper::backup_get_relatedfiles('matching');
 

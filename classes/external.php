@@ -22,17 +22,26 @@ use core_external\external_value;
 use mod_slides\completion\custom_completion;
 use moodle_exception;
 
+defined('MOODLE_INTERNAL') || die();
+
 require_once($CFG->dirroot . '/lib/externallib.php');
 
+/**
+ * External class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class external extends \core_external\external_api {
     /**
      * Update fontsize
      *
      * @return external_function_parameters
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public static function update_fontsize_parameters() {
 
         return new external_function_parameters([
@@ -46,8 +55,8 @@ class external extends \core_external\external_api {
      * Update the font size.
      *
      * @param int $instanceid
-     * @param int $head
-     * @param int $content
+     * @param float $slideinstanceid
+     * @param float $contentsize
      *
      * @return bool
      */
@@ -80,14 +89,28 @@ class external extends \core_external\external_api {
             return false;
         }
 
-        return (bool) $DB->set_field('slides_options', 'autofontsize', $contentsize,
-            ['slideinstanceid' => (int) $slideinstanceid]);
+        return (bool) $DB->set_field(
+            'slides_options',
+            'autofontsize',
+            $contentsize,
+            ['slideinstanceid' => (int) $slideinstanceid]
+        );
     }
 
+    /**
+     * Update fontsize returns.
+     *
+     * @return mixed
+     */
     public static function update_fontsize_returns() {
         return new external_value(PARAM_BOOL, 'Result of the font size update');
     }
 
+    /**
+     * Update slidecompletion parameters.
+     *
+     * @return mixed
+     */
     public static function update_slidecompletion_parameters() {
         return new external_function_parameters([
             'cmid' => new external_value(PARAM_INT, 'Course module id'),
@@ -97,15 +120,24 @@ class external extends \core_external\external_api {
         ]);
     }
 
+    /**
+     * Update slidecompletion.
+     *
+     * @param mixed $cmid
+     * @param mixed $slideinstanceid
+     * @param mixed $slidetype
+     * @param mixed $listenitem
+     * @return mixed
+     */
     public static function update_slidecompletion($cmid, $slideinstanceid, $slidetype, $listenitem) {
         global $USER;
 
-        $params = self::validate_parameters(self::update_slidecompletion_parameters(), array(
+        $params = self::validate_parameters(self::update_slidecompletion_parameters(), [
             'cmid' => $cmid,
             'slideinstanceid' => $slideinstanceid,
             'slidetype' => $slidetype,
             'listenitem' => $listenitem,
-        ));
+        ]);
 
         if (!confirm_sesskey()) {
             throw new moodle_exception('sessionexpired', 'core');
@@ -128,7 +160,7 @@ class external extends \core_external\external_api {
         helper::update_slides_completion($slideinstance->slidesid);
 
         // Get the status of current slide completion.
-        list($completed, $viewedindex, $itemcount) = $slideinstance->is_slide_completed();
+        [$completed, $viewedindex, $itemcount] = $slideinstance->is_slide_completed();
 
         $slidescompleted = helper::is_slides_completed($slideinstance->slidesid);
 
@@ -140,12 +172,17 @@ class external extends \core_external\external_api {
             'status' => $result ? true : false,
             'updateitem' => !$completed && $viewedindex < $itemcount,
             'updatenextslide' => $completed && !$slidescompleted ? true : false,
-            'updatenextbuttons' => $slidescompleted
+            'updatenextbuttons' => $slidescompleted,
         ];
 
         return $data;
     }
 
+    /**
+     * Update slidecompletion returns.
+     *
+     * @return mixed
+     */
     public static function update_slidecompletion_returns() {
         return new external_single_structure([
             'status' => new external_value(PARAM_BOOL, 'Status of status'),

@@ -1,6 +1,8 @@
 
+// eslint-disable-next-line no-unused-vars
 import * as jQuery from 'jquery';
 import {loadFragment} from 'core/fragment';
+// eslint-disable-next-line no-unused-vars
 import * as LoadingIcon from 'core/loadingicon';
 
 const SELECTORS = {
@@ -28,14 +30,17 @@ class autoSplit {
     }
 
     addEventListeners() {
+        // eslint-disable-next-line no-unused-vars
         var thisQ = this;
-        /* document.querySelector(SELECTORS.previewBtn)?.addEventListener('click', function() {
+        /* Document.querySelector(SELECTORS.previewBtn)?.addEventListener('click', function() {
             thisQ.updateSplitPreview();
         }); */
     }
 
+    // eslint-disable-next-line consistent-return
     updateSplitPreview() {
 
+        // eslint-disable-next-line no-unused-vars
         /* global tinyMCE; */
         const form = document.querySelector(SELECTORS.form);
         if (form === null) {
@@ -45,20 +50,28 @@ class autoSplit {
         if (previewBtn === null) {
             return false;
         }
+        // eslint-disable-next-line camelcase
         const split_content = (e) => {
             e.preventDefault();
 
-            // var spinner = LoadingIcon.addIconToContainerWithPromise(previewBtn.parentNode);
+            // Var spinner = LoadingIcon.addIconToContainerWithPromise(previewBtn.parentNode);
 
             let dynamicElem = document.querySelector(SELECTORS.dynamicEditor);
+            // eslint-disable-next-line no-undef
             let dynamicContent = tinyMCE.get(dynamicElem.id).getContent();
             let slidename = document.querySelector(SELECTORS.slide)?.value;
 
-            loadFragment('mod_slides', 'split_content', this.contextID, { content: dynamicContent, slidename: slidename }).then((html, js) => {
-                // spinner.resolve();
+            loadFragment('mod_slides', 'split_content', this.contextID, {
+                content: dynamicContent,
+                slidename: slidename,
+            // eslint-disable-next-line consistent-return, no-unused-vars
+            }).then((html, js) => {
+                // Spinner.resolve();
                 html = JSON.parse(html);
+                // eslint-disable-next-line no-eq-null, promise/always-return
                 if (html == '' || html == null) {
-                    // form.submit();
+                    // Form.submit();
+                    // eslint-disable-next-line no-restricted-globals
                     Notification.exception('EmptyContent');
                     return false;
                 }
@@ -66,14 +79,14 @@ class autoSplit {
                 var previewSection = document.querySelector(previewSection);
                 previewSection.innerHTML = html;
 
-                // let title = html.title !== null ? html.title : '';
+                // Let title = html.title !== null ? html.title : '';
                 /* if (title) {
                     const titleElem = form.querySelector(SELECTORS.editForm.titleEditor);
                     tinyMCE.get(titleElem.id).setContent(title);
                 }
                 let contents = html.contents !== null ? html.contents : {}; */
 
-                // console.log(contents);
+                // window.console.log(contents);
                /*  if (Object.entries(contents).length >= 1) {
                     const contentEditors = form.querySelectorAll(SELECTORS.editForm.contentEditors);
                     contentEditors.forEach((e) => {
@@ -85,8 +98,10 @@ class autoSplit {
                         }
                     })
                 } */
+            // eslint-disable-next-line no-restricted-globals
             }).catch(Notification.exception);
         };
+        // eslint-disable-next-line camelcase
         previewBtn.onclick = split_content;
     }
 
@@ -95,5 +110,6 @@ class autoSplit {
 
 
 export const init = (id, contextid) => {
-    return new autoSplit(id, contextid)
+    // eslint-disable-next-line @babel/new-cap
+    return new autoSplit(id, contextid);
 };

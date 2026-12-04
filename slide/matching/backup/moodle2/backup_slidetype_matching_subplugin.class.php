@@ -40,9 +40,9 @@ class backup_slidetype_matching_subplugin extends backup_subplugin {
         $subplugin = $this->get_subplugin_element();
         $matching = new backup_nested_element($this->get_recommended_name());
 
-        $subpluginmatching = new backup_nested_element('slidetype_matching', array('id'), array(
+        $subpluginmatching = new backup_nested_element('slidetype_matching', ['id'], [
             'slideinstanceid', 'content', 'contentformat', 'answer', 'timemodified',
-        ));
+        ]);
 
         // Connect XML elements into the tree.
         $subplugin->add_child($matching);
@@ -64,5 +64,4 @@ class backup_slidetype_matching_subplugin extends backup_subplugin {
 
         return $subplugin;
     }
-
 }

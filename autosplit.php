@@ -19,13 +19,12 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once('../../config.php');
 require_login();
 
-// require_once();
 
 $id = required_param('id', PARAM_INT);
 
@@ -37,14 +36,14 @@ if (!$cm = get_coursemodule_from_id('slides', $id)) {
     throw new moodle_exception('invalidcoursemodule', 'slides');
 }
 
-$PAGE->set_url('/mod/slides/autosplit.php', array('id' => $cm->id, 'sesskey' => sesskey()));
+$PAGE->set_url('/mod/slides/autosplit.php', ['id' => $cm->id, 'sesskey' => sesskey()]);
 
-if (!$course = $DB->get_record('course', array('id' => $cm->course))) {
+if (!$course = $DB->get_record('course', ['id' => $cm->course])) {
     throw new moodle_exception('invalidcourse', 'core');  // NOTE As above.
 }
 require_course_login($course, false, $cm);
 
-if (!$data = $DB->get_record('slides', array('id' => $cm->instance))) {
+if (!$data = $DB->get_record('slides', ['id' => $cm->instance])) {
     throw new moodle_exception('moduleinstancemissing', 'slides');
 }
 
@@ -54,7 +53,7 @@ require_sesskey();
 
 require_capability('mod/slides:viewslideeditor', $context);
 
-$PAGE->set_title($course->shortname.': '.$data->name);
+$PAGE->set_title($course->shortname . ': ' . $data->name);
 $PAGE->set_heading($course->fullname);
 $PAGE->set_activity_record($data);
 $PAGE->add_body_class('slide-autosplit');

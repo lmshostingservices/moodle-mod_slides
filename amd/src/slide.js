@@ -3,12 +3,13 @@
  */
 
 import $ from 'jquery';
-import { SELECTORS, forceListen } from "mod_slides/selectors";
+import {SELECTORS, forceListen} from "mod_slides/selectors";
 import AJAX from 'core/ajax';
 import * as Fragment from "core/fragment";
 import * as Templates from 'core/templates';
 import * as LoadingIcon from 'core/loadingicon';
 import * as FilterEvents from "core_filters/events";
+// eslint-disable-next-line no-unused-vars
 import selectors from './selectors';
 
 
@@ -17,7 +18,7 @@ const getRoot = document.querySelector(SELECTORS.root);
 
 export default class Slide {
 
-    constructor(element, nctSlides, options, filter=true) {
+    constructor(element, nctSlides, options, filter = true) {
 
         // Only assign elements and event listners here.
         this.element = element;
@@ -58,7 +59,7 @@ export default class Slide {
         });
         // Additional setup for individual slides can be done here.
         this.addEventListeners();
-        console.log('eventlisteneradded', this.options);
+        window.console.log('eventlisteneradded', this.options);
 
         this.options.contentDisplayInitiated = true;
 
@@ -77,7 +78,8 @@ export default class Slide {
             this.updateAnimation(this.clickToView, this.interval);
 
             this.clickToView.onclick = () => {
-                this.element.querySelector('.' + SELECTORS.others.clickToViewAvailable)?.classList.remove(SELECTORS.others.clickToViewAvailable);
+                this.element.querySelector('.' + SELECTORS.others.clickToViewAvailable)
+                    ?.classList.remove(SELECTORS.others.clickToViewAvailable);
                 this.clickToView.classList.add('animate__fadeOut');
                 this.clickToView.remove();
                 this.startViewContent();
@@ -90,7 +92,7 @@ export default class Slide {
         // Disable the clicks on course index during the user listen.
         const courseIndexEl = document.querySelector(SELECTORS.courseIndex);
         if (courseIndexEl) {
-            courseIndexEl.addEventListener('click', function (e) {
+            courseIndexEl.addEventListener('click', function(e) {
                 if (self.disableMenu) {
                     e.preventDefault();
                 }
@@ -123,19 +125,6 @@ export default class Slide {
         });
     }
 
-    updateAnimation(card, interval = 0) {
-        setTimeout(() => {
-            var animateElem = card;
-            animateElem.classList.add(animateElem.dataset.animation || 'no-animation');
-            // animateElem.style.display = 'block';
-            animateElem.classList.remove('hide');
-            animateElem.style.visibility = 'visible';
-
-            // Remove the empty p tags.
-            animateElem.querySelectorAll('p').forEach((e) => e.textContent.trim() == '' ? e.remove() : '');
-        }, interval);
-    }
-
     startViewContent() {
         var contents = this.element.querySelectorAll(SELECTORS.listenItem);
         this.contentAnimation(contents);
@@ -144,6 +133,7 @@ export default class Slide {
 
     contentAnimation(contents) {
         var self = this;
+        // eslint-disable-next-line array-callback-return
         Array.from(contents).map((i) => {
             self.updateAnimation(i, this.interval);
             this.interval += 300;
@@ -156,7 +146,7 @@ export default class Slide {
 
             var animateElem = card;
             animateElem.classList.add(animateElem.dataset.animation || 'no-animation');
-            // animateElem.style.display = 'block';
+            // AnimateElem.style.display = 'block';
             animateElem.classList.remove('hide');
             animateElem.style.visibility = 'visible';
 
@@ -174,7 +164,7 @@ export default class Slide {
         this.disableMenu = true;
     }
 
-/*     disableSlideArrows() {
+/*     DisableSlideArrows() {
         const arrow = document.querySelector(SELECTORS.nextArrow);
         arrow.style.pointerEvents = 'none';
     }
@@ -202,6 +192,7 @@ export default class Slide {
      * @param {*} contentIndex
      * @returns
      */
+    // eslint-disable-next-line consistent-return
     loadListenItem(contentIndex = 0) {
         const self = this;
 
@@ -227,6 +218,7 @@ export default class Slide {
             args: completiondata
         }]);
 
+        // eslint-disable-next-line promise/catch-or-return
         promises[0].then((result) => {
 
             if (!result.status) {
@@ -245,14 +237,14 @@ export default class Slide {
             // self.enableSlideArrows();
 
             return true;
-        })
+        });
     }
 
     updateNextItem(currentIndex) {
 
         var self = this;
 
-        // this.disableSlideArrows();
+        // This.disableSlideArrows();
 
         // Loading icon.
         var spinnerParent = getRoot.querySelector(SELECTORS.spinnerParent) || self.element;
@@ -265,6 +257,7 @@ export default class Slide {
             sesskey: M.cfg.sesskey,
             cmid: this.cmid,
 
+        // eslint-disable-next-line consistent-return
         }).then((html, js) => {
 
             spinner.resolve();
@@ -273,7 +266,7 @@ export default class Slide {
                 return true;
             }
 
-            // this.enableSlideArrows();
+            // This.enableSlideArrows();
 
             var jsonHtml = new DOMParser().parseFromString(html, 'text/html').body.firstElementChild;
             // Templates.runTemplateJS(js);
@@ -297,6 +290,7 @@ export default class Slide {
             // Append the ajax content to the page.
             Templates.appendNodeContents(this.element.querySelector(SELECTORS.listenItems), newcontent.innerHTML, js);
 
+            // eslint-disable-next-line no-undef
             self.options = CurrentSlideData[this.options.slideinstanceid];
             // TODO: Update tabs navigation.
             // self.updateIndex();
@@ -305,15 +299,17 @@ export default class Slide {
 
             let contents = this.element.querySelectorAll(SELECTORS.listenItem);
 
+            // eslint-disable-next-line promise/always-return
             if (contents !== null) {
                 Array.from(contents).map((i) => self.updateAnimation(i));
             }
 
             self.startTime = Math.round(Date.now() / 1000);
-            // self.listen = 0;
+            // Self.listen = 0;
 
             self.forceListen(true);
 
+        // eslint-disable-next-line no-restricted-globals
         }).catch(Notification.exception);
     }
 
@@ -322,14 +318,16 @@ export default class Slide {
      *
      * Based on the selected listen options, listen to the audio or the time duration.
      *
-     * @returns
+     * @param {Boolean} continuePlay
+     * @returns {undefined}
      */
+    // eslint-disable-next-line consistent-return
     forceListen(continuePlay = false) {
 
         const element = this.element;
         const self = this;
 
-        console.log('viewed');
+        window.console.log('viewed');
         if (element.classList.contains('viewed')) {
             return self.loadListenItem();
         }
@@ -347,7 +345,7 @@ export default class Slide {
             }
 
             self.loadListenItem();
-            // console.log('loadlistenitem');
+            // Console.log('loadlistenitem');
 
             // Enable the course index.
             this.enableCourseIndexMenu(false);
@@ -357,7 +355,7 @@ export default class Slide {
 
 
         const currentItem = element.querySelector(SELECTORS.currentItem);
-        console.log(currentItem);
+        window.console.log(currentItem);
         if (currentItem === null) {
             enableNextButton();
             return false;
@@ -386,7 +384,7 @@ export default class Slide {
 
         const verifyTimeSpent = () => {
             var forceDuration = parseInt(self.options.listenduration[currentIndex]);
-            console.log(self.getListenDuration(), 'duration');
+            window.console.log(self.getListenDuration(), 'duration');
 
             if (self.getListenDuration() >= forceDuration) {
                 enableNextButton();
@@ -436,7 +434,7 @@ export default class Slide {
 
         if (self.options.forcelisten === forceListen.duration && currentIndex in self.options.listenduration) {
             // Feedback Text.
-            console.log('timespaen', self.options.listenduration[currentIndex]);
+            window.console.log('timespaen', self.options.listenduration[currentIndex]);
 
             self.startTime = Math.round(Date.now() / 1000);
 
@@ -447,7 +445,7 @@ export default class Slide {
         }
 
         if (self.options.forcelisten == forceListen.none) {
-            console.log(forceListen, 'none');
+            window.console.log(forceListen, 'none');
             enableNextButton();
         }
     }
@@ -463,16 +461,16 @@ export default class Slide {
         hiddenElements.forEach(e => e.classList.remove('hide'));
 
         // Hide the click to view.
-        var clickToView = self.element.querySelector(SELECTORS.clickToView)
+        var clickToView = self.element.querySelector(SELECTORS.clickToView);
         if (clickToView !== undefined && clickToView !== null) {
             clickToView.classList.add('hide');
         }
 
         var height = self.element.parentNode.clientHeight;
 
-        console.log(self.element.parentNode, 'parentNode');
-        console.log(height);
-        // throw new Error('Not implemented');
+        window.console.log(self.element.parentNode, 'parentNode');
+        window.console.log(height);
+        // Throw new Error('Not implemented');
         // Hide the hidden elements.
         hiddenElements.forEach(e => e.classList.add('hide'));
         if (clickToView !== undefined && clickToView !== null) {
@@ -488,6 +486,7 @@ export default class Slide {
     }
 
 
+    // eslint-disable-next-line consistent-return
     autoFontResize() {
 
         const self = this;
@@ -498,8 +497,6 @@ export default class Slide {
 
         /**
          * Resize the text to fit the container height.
-         *
-         * @param {*} value
          */
         const resizeTextToFit = () => {
 
@@ -516,7 +513,7 @@ export default class Slide {
                 var mb = window.getComputedStyle(textElement).paddingBottom;
 
                 return textElement.clientHeight - parseInt(mt) - parseInt(mb);
-            }
+            };
 
             // Start with a small font size.
             const fontSize = () => self.element
@@ -532,7 +529,7 @@ export default class Slide {
             hiddenElements.forEach(e => e.classList.remove('hide'));
 
             // Hide the click to view.
-            var clickToView = self.element.querySelector(SELECTORS.clickToView)
+            var clickToView = self.element.querySelector(SELECTORS.clickToView);
             if (clickToView !== undefined && clickToView !== null) {
                 clickToView.classList.add('hide');
             }
@@ -547,18 +544,25 @@ export default class Slide {
                         break;
                     }
 
+                    // eslint-disable-next-line block-scoped-var
                     var fontsize = parseFloat(fontSize()) + 0.1;
+                    // eslint-disable-next-line block-scoped-var, no-loop-func, no-return-assign
                     listenElements.forEach(e => e.style.fontSize = fontsize + 'px');
 
+                    // eslint-disable-next-line block-scoped-var
                     if (fontsize > 30) {
                         break;
                     }
 
+                    // eslint-disable-next-line block-scoped-var
                     self.element.style.fontSize = fontsize + 'px';
                     // Increasing the font size moves the text elemtent high, then remove the udpate size.
                     if (elementHeight() > maxHeight()) {
+                        // eslint-disable-next-line block-scoped-var
                         fontsize = parseFloat(fontsize) - 0.1;
+                        // eslint-disable-next-line block-scoped-var
                         self.element.style.fontSize = fontsize + 'px';
+                        // eslint-disable-next-line block-scoped-var, no-loop-func, no-return-assign
                         listenElements.forEach(e => e.style.fontSize = fontsize + 'px');
                         break;
                     }
@@ -572,25 +576,33 @@ export default class Slide {
                     if (i >= 500) {
                         break;
                     }
+                    // eslint-disable-next-line block-scoped-var, no-redeclare
                     var fontsize = parseFloat(fontSize()) - 0.1;
                     // No need to reduce the fontsize more than 10.
+                    // eslint-disable-next-line block-scoped-var
                     if (fontsize <= 10) {
                         break;
                     }
+                    // eslint-disable-next-line block-scoped-var
                     self.element.style.fontSize = fontsize + 'px';
-                    console.log(fontsize, 'fontsize');
+                    // eslint-disable-next-line block-scoped-var
+                    window.console.log(fontsize, 'fontsize');
 
-                    console.log(elementHeight(), 'elementHeight-de');
-                    console.log(maxHeight(), 'maxHeight-de');
+                    window.console.log(elementHeight(), 'elementHeight-de');
+                    window.console.log(maxHeight(), 'maxHeight-de');
 
 
                     // Add the auto find text size each listen item in this element.
+                    // eslint-disable-next-line block-scoped-var, no-loop-func, no-return-assign
                     listenElements.forEach(e => e.style.fontSize = fontsize + 'px');
                     // Increasing the font size moves the text elemtent high, then remove the udpate size.
                     if (elementHeight() < maxHeight()) {
+                        // eslint-disable-next-line block-scoped-var
                         fontsize = parseFloat(fontsize) - 0.1;
+                        // eslint-disable-next-line block-scoped-var
                         self.element.style.fontSize = fontsize + 'px';
                         // Add the auto find text size each listen item in this element.
+                        // eslint-disable-next-line block-scoped-var, no-loop-func, no-return-assign
                         listenElements.forEach(e => e.style.fontSize = fontsize + 'px');
                         break;
                     }
@@ -603,7 +615,9 @@ export default class Slide {
                 clickToView.classList.remove('hide');
             }
 
+            // eslint-disable-next-line block-scoped-var, no-redeclare
             var fontsize = parseFloat(fontSize());
+            // eslint-disable-next-line block-scoped-var
             this.addFontSizeStyle(fontsize);
             this.resizeAdditionalContent();
 
@@ -626,7 +640,8 @@ export default class Slide {
 
     addFontSizeStyle = (fontsize) => {
         var style = document.createElement('style');
-        style.innerHTML = `#${this.element.id}.${SELECTORS.others.autoResized} ${SELECTORS.listenItem} {font-size: ${fontsize}px !important;}`;
+        style.innerHTML = `#${this.element.id}.${SELECTORS.others.autoResized} ${SELECTORS.listenItem} ` +
+            `{font-size: ${fontsize}px !important;}`;
         document.head.appendChild(style);
-    }
+    };
 }

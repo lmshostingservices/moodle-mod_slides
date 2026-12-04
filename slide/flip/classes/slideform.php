@@ -16,7 +16,17 @@
 
 namespace slidetype_flip;
 
+/**
+ * Slideform class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideform extends \mod_slides\form\general_slide_form {
+    /**
+     * Definition.
+     */
     public function definition() {
         global $PAGE;
 
@@ -41,14 +51,11 @@ class slideform extends \mod_slides\form\general_slide_form {
         ]);
 
         $PAGE->requires->js_amd_inline("
-            document.querySelector('select[name=\"additional[flipscount]\"]') !== null ? document.querySelector('select[name=\"additional[flipscount]\"]')
-                .onchange = (e) => document.querySelector('input[name=updateflipscount]').click() : ''; "
-        );
+            document.querySelector('select[name=\"additional[flipscount]\"]') !== null ? " .
+                "document.querySelector('select[name=\"additional[flipscount]\"]')
+                .onchange = (e) => document.querySelector('input[name=updateflipscount]').click() : ''; ");
 
         $mform->addElement('static', 'contentsection', '');
-
-
-
     }
 
 
@@ -56,10 +63,10 @@ class slideform extends \mod_slides\form\general_slide_form {
      * Definied the flips form fields to attach with form after the forms are defined,
      *
      * @return void
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public function definition_after_data() {
         global $PAGE;
 
@@ -76,40 +83,54 @@ class slideform extends \mod_slides\form\general_slide_form {
 
         $this->include_appearance();
 
-
         $this->add_action_buttons();
-        // $PAGE->requires->js_call_amd('mod_nctflips/nctflips', 'loadFontExample', ['contextid' => $this->context->id]);
 
         parent::definition_after_data();
     }
 
     /**
      * Definition of the flips configs.
+     *
+     * @param mixed $mform
+     * @param mixed $flipscount
      */
     public function definition_flips(&$mform, $flipscount) {
 
         // Force listen the feedback options.
 
         for ($i = 1; $i <= $flipscount; $i++) {
-
             $list[] = &$mform->addElement('header', "contentsectionhdr", get_string('contentheader', 'slidetype_flip'));
 
             $list[] = &$mform->addElement('hidden', "content[$i][id]");
             $mform->setType("content[$i][id]", PARAM_INT);
 
             // Front image (optional) - displayed above autosplit text.
-            $list[] = &$mform->addElement('filemanager', "flip_frontimage[$i]", get_string('flipfrontimage', 'slidetype_flip'), null, [
+            $list[] = &$mform->addElement('filemanager', "flip_frontimage[$i]", get_string(
+                'flipfrontimage',
+                'slidetype_flip',
+            ), null, [
                 'maxfiles' => 1,
                 'accepted_types' => ['image'],
-                'subdirs' => 0
+                'subdirs' => 0,
             ]);
 
             // Content 1.
-            $list[] = &$mform->addElement('editor', "content[$i]", get_string('content', 'slidetype_flip', $i), ['rows' => 7], slides_get_editor_options($this->context));
+            $list[] = &$mform->addElement(
+                'editor',
+                "content[$i]",
+                get_string('content', 'slidetype_flip', $i),
+                ['rows' => 7],
+                slides_get_editor_options($this->context),
+            );
 
             // Content 1 Audio.
-            $list[] = &$mform->addElement('editor', "feedback[$i]", get_string('feedback', 'slidetype_flip', $i), ['rows' => 7], slides_get_file_options(['audio']));
-
+            $list[] = &$mform->addElement(
+                'editor',
+                "feedback[$i]",
+                get_string('feedback', 'slidetype_flip', $i),
+                ['rows' => 7],
+                slides_get_file_options(['audio']),
+            );
         }
 
         foreach ($list as &$element) {
@@ -121,16 +142,16 @@ class slideform extends \mod_slides\form\general_slide_form {
     /**
      * Undocumented function
      *
-     * @param [type] $data
+     * @param mixed $data
+     * @param array $areas
      * @return void
      */
-    protected function prepare_additional_file_editors(&$data, array $areas=[]) {
+    protected function prepare_additional_file_editors(&$data, array $areas = []) {
         global $DB;
 
         parent::prepare_additional_file_editors($data, $areas);
 
         if (!empty($data->slideinstanceid)) {
-
             // Get the contents of the image and text.
             $contents = $DB->get_records('slidetype_flip', ['slideinstanceid' => $data->slideinstanceid]);
 
@@ -141,10 +162,15 @@ class slideform extends \mod_slides\form\general_slide_form {
                 $feedbackarea = "flipfeedback_";
 
                 foreach ($contents as $content) {
-
                     $draftitemid = file_get_submitted_draft_itemid("content[$i]");
-                    $contenttext = file_prepare_draft_area($draftitemid, $this->context->id, 'mod_slides',
-                        $filearea . $i, $data->slideinstanceid, slides_get_editor_options($this->context), $content->content
+                    $contenttext = file_prepare_draft_area(
+                        $draftitemid,
+                        $this->context->id,
+                        'mod_slides',
+                        $filearea . $i,
+                        $data->slideinstanceid,
+                        slides_get_editor_options($this->context),
+                        $content->content
                     );
 
                     $format = $content->contentformat;
@@ -156,24 +182,35 @@ class slideform extends \mod_slides\form\general_slide_form {
                     ];
 
                     $draftitemid = file_get_submitted_draft_itemid("feedback[$i]");
-                    $feedbacktext = file_prepare_draft_area($draftitemid, $this->context->id, 'mod_slides',
-                        $feedbackarea . $i, $data->slideinstanceid, slides_get_editor_options($this->context), $content->feedback
+                    $feedbacktext = file_prepare_draft_area(
+                        $draftitemid,
+                        $this->context->id,
+                        'mod_slides',
+                        $feedbackarea . $i,
+                        $data->slideinstanceid,
+                        slides_get_editor_options($this->context),
+                        $content->feedback
                     );
 
                     $format = $content->feedbackformat;
                     $data->feedback[$i] = [
                         'text' => $feedbacktext,
                         'itemid' => $draftitemid,
-                        'format' => $format
+                        'format' => $format,
                     ];
 
                     // Prepare front image file area.
                     $frontimagedraftid = file_get_submitted_draft_itemid("flip_frontimage[$i]");
-                    file_prepare_draft_area($frontimagedraftid, $this->context->id, 'mod_slides',
-                        'flip_frontimage_' . $i, $data->slideinstanceid, [
+                    file_prepare_draft_area(
+                        $frontimagedraftid,
+                        $this->context->id,
+                        'mod_slides',
+                        'flip_frontimage_' . $i,
+                        $data->slideinstanceid,
+                        [
                             'subdirs' => 0,
                             'maxfiles' => 1,
-                            'accepted_types' => ['image']
+                            'accepted_types' => ['image'],
                         ]
                     );
                     $data->flip_frontimage[$i] = $frontimagedraftid;
@@ -187,9 +224,11 @@ class slideform extends \mod_slides\form\general_slide_form {
     /**
      * Appearance.
      *
+     * @param bool $heading
+     * @param bool $content
      * @return void
      */
-    public function include_appearance(bool $heading=true, bool $content=true) {
+    public function include_appearance(bool $heading = true, bool $content = true) {
         global $PAGE;
 
         $mform = $this->_form;
@@ -201,12 +240,17 @@ class slideform extends \mod_slides\form\general_slide_form {
 
         // Paragraph font style.
         $group = [];
-        $group[] = $mform->createElement('autocomplete', 'options[fontstyle][feedbackfont]', get_string('contentfonts', 'slides'), $fonts);
-        $group[] = $mform->createElement('html', '<div class="slides-fontstyle-demo" data-target="#id_options_fontstyle_feedbackfont" style="flex:2;padding:5px;">
+        $group[] = $mform->createElement(
+            'autocomplete',
+            'options[fontstyle][feedbackfont]',
+            get_string('contentfonts', 'slides'),
+            $fonts,
+        );
+        $group[] = $mform->createElement('html', '<div class="slides-fontstyle-demo" ' .
+            'data-target="#id_options_fontstyle_feedbackfont" style="flex:2;padding:5px;">
             <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
             Cras lacinia nisl accumsan tincidunt bibendum. Aliquam eget mattis metus.
-            Aenean id dolor a orci accumsan rhoncus. Lorem ipsum dolor sit amet </p></div>'
-        );
+            Aenean id dolor a orci accumsan rhoncus. Lorem ipsum dolor sit amet </p></div>');
         $mform->addGroup($group, 'feedbackfontstyles', get_string('feedbackfonts', 'slides'), '', false);
 
         // Paragraph font size.
@@ -214,10 +258,10 @@ class slideform extends \mod_slides\form\general_slide_form {
         $mform->setType('options[fontstyle][feedbacksize]', PARAM_INT);
         $mform->addRule('options[fontstyle][feedbacksize]', '', 'numeric', null, 'client');
 
-        // $mform->hideIf('options[fontstyle][feedbacksize]', 'autotextsize', 'eq', 1);
-
-        $PAGE->requires->js_call_amd('mod_slides/slide_editor', 'loadFontExample', ['demoSelectors' => ['#id_options_fontstyle_feedbackfont'] ]);
-
+        $PAGE->requires->js_call_amd(
+            'mod_slides/slide_editor',
+            'loadFontExample',
+            ['demoSelectors' => ['#id_options_fontstyle_feedbackfont'] ],
+        );
     }
-
 }

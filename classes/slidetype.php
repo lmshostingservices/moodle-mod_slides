@@ -24,19 +24,22 @@ use moodle_url;
 use slideinstance;
 use xmldb_table;
 
-// use slidetype_introduction\slideinstance as Slidetype_introductionSlideinstance;
-
-abstract class slidetype implements slidetype_interface, \templatable, \renderable {
+/**
+ * Slidetype class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+abstract class slidetype implements \renderable, slidetype_interface, \templatable {
+    /** Listorder. */
     public const LISTORDER = -1;
 
     /**
      * Context data for the current module.
      *
      * @var context_module
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     */
     protected $context;
 
     /**
@@ -81,10 +84,13 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
      */
     protected $course;
 
+    /** Split head count. */
     protected const SPLIT_HEAD_COUNT = 1;
 
+    /** Split content count. */
     protected const SPLIT_CONTENT_COUNT = 1;
 
+    /** Split maxinstance count. */
     protected const SPLIT_MAXINSTANCE_COUNT = 1;
 
     /**
@@ -98,28 +104,40 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
         $this->shortname = static::slide_shortname();
         $this->tablename = static::slide_tablename();
 
-        // $this->slidetypeid = $this->slidetype_id();
-
         if (empty($cmid)) {
             throw new moodle_exception('cmidmissing', 'mod_slides');
         }
-        // @throws moodle exception if the cmid not found.
-        list($course, $cm) = get_course_and_cm_from_cmid($cmid);
+        [$course, $cm] = get_course_and_cm_from_cmid($cmid);
 
         $this->cm = $cm;
         $this->course = $course;
         $this->context = \context_module::instance($cmid);
-
     }
 
-    // abstract public static function slide_name() : string;
+    /**
+     * Get.
+     *
+     * @param mixed $property
+     * @return mixed
+     */
     public function __get($property) {
         return property_exists($this, $property) ? $this->$property : '';
     }
 
+    /**
+     * Slide form.
+     *
+     * @param mixed $url
+     * @param mixed $customdata
+     */
     abstract public function slide_form($url, $customdata);
 
-    abstract public static function backup_files() : array;
+    /**
+     * Backup files.
+     *
+     * @return array
+     */
+    abstract public static function backup_files(): array;
 
     /**
      * Get the slide instance.
@@ -127,7 +145,7 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
      * @param int $instanceid
      * @return Mod_slidesSlideinstance
      */
-    final public function get_instance(int $instanceid) : Mod_slidesSlideinstance {
+    final public function get_instance(int $instanceid): Mod_slidesSlideinstance {
         $instanceclass = "\slidetype_" . $this->shortname . '\slideinstance';
         if (class_exists($instanceclass)) {
             $slide = $instanceclass::instance($instanceid, $this->cm, $this->context);
@@ -147,7 +165,6 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
         global $OUTPUT;
 
         return (object) [
-            // 'elementid' => $this->slidetype_id(),
             'name' => static::slide_name(),
             'shortname' => static::slide_shortname(),
             'icon' => static::slide_icon(),
@@ -160,49 +177,85 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
      *
      * @return int ID of the element.
      */
-    /* public static function slidetype_id() {
-        global $DB;
-        return $DB->get_field('slides_type', 'id', ['shortname' => static::slide_shortname()]);
-    } */
 
     /**
      * Get the table name of the current element. By default its the shortname followed by keyword (element_SHORTNAME)
      *
      * @return string Name of the table.
      */
-    public static function slide_tablename() : string {
+    public static function slide_tablename(): string {
         return 'slidetype_' . static::slide_shortname();
     }
 
+    /**
+     * Get context.
+     *
+     * @return mixed
+     */
     public function get_context() {
         return $this->context;
     }
 
-    public function supports_multiple_instance() : bool {
+    /**
+     * Supports multiple instance.
+     *
+     * @return bool
+     */
+    public function supports_multiple_instance(): bool {
         return true;
     }
 
-    public function supports_standard_slides() :bool {
+    /**
+     * Supports standard slides.
+     *
+     * @return bool
+     */
+    public function supports_standard_slides(): bool {
         return true;
     }
 
-    protected function supports_custom_table() : bool {
+    /**
+     * Supports custom table.
+     *
+     * @return bool
+     */
+    protected function supports_custom_table(): bool {
         return true;
     }
 
-    public function supports_autosplit() : bool {
+    /**
+     * Supports autosplit.
+     *
+     * @return bool
+     */
+    public function supports_autosplit(): bool {
         return false;
     }
 
-    public function supports_autoresize() : bool {
+    /**
+     * Supports autoresize.
+     *
+     * @return bool
+     */
+    public function supports_autoresize(): bool {
         return true;
     }
 
-    public function supports_listenoptions() : bool {
+    /**
+     * Supports listenoptions.
+     *
+     * @return bool
+     */
+    public function supports_listenoptions(): bool {
         return true;
     }
 
-    public function includes_custom_jsmodule() : string {
+    /**
+     * Includes custom jsmodule.
+     *
+     * @return string
+     */
+    public function includes_custom_jsmodule(): string {
         return '';
     }
 
@@ -211,15 +264,25 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
      *
      * @return int
      */
-    public function split_head_count() : int {
+    public function split_head_count(): int {
         return static::SPLIT_HEAD_COUNT;
     }
 
-    public function split_content_count() : int {
+    /**
+     * Split content count.
+     *
+     * @return int
+     */
+    public function split_content_count(): int {
         return static::SPLIT_CONTENT_COUNT;
     }
 
-    public function split_maxinstance_count() : int {
+    /**
+     * Split maxinstance count.
+     *
+     * @return int
+     */
+    public function split_maxinstance_count(): int {
         return static::SPLIT_MAXINSTANCE_COUNT;
     }
 
@@ -242,18 +305,9 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
      * @param stdclass $formdata
      * @return stdclass
      */
-    /* public function prepare_standard_file_editor(&$formdata) {
-        if (isset($formdata->instance)) {
-            $draftitemid = file_get_submitted_draft_itemid('bgimage');
-            file_prepare_draft_area($draftitemid, $this->context->id, 'mod_contentdesigner', $this->element_shortname().'elementbg',
-                $formdata->instance, array('subdirs' => 0, 'maxfiles' => 1));
-            $formdata->bgimage = $draftitemid;
-        }
-        return $formdata;
-    } */
 
 
-   /**
+    /**
      * Update the element instance. Override the function in elements element class to add custom rules.
      *
      * @param stdclass $data
@@ -263,7 +317,7 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
         global $DB;
 
         if (empty($data->slidesid) || empty($data->slidetype)) {
-            // TODO: Add string.
+            // Future improvement: Add string.
             throw new moodle_exception('invalideslideparentorslidetype', 'slides');
         }
 
@@ -274,17 +328,16 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
 
         // Slide instance id.
         if (empty($data->slideinstanceid) || (isset($data->slideinstaceid) && $data->slideinstaceid == 0)) {
-
             $data->timemodified = time();
             $data->timecreated = time();
 
             $lastslide = (int) $DB->get_field_sql(
-                'SELECT max(sortorder) from {slides_slide} WHERE slidesid = ? ', [$data->slidesid]);
+                'SELECT max(sortorder) from {slides_slide} WHERE slidesid = ? ',
+                [$data->slidesid]
+            );
 
             $data->sortorder = $lastslide ? $lastslide + 1 : 1;
-            // print_obj($data);exit;
             return $DB->insert_record('slides_slide', $data);
-
         } else {
             $data->timemodified = time();
             $data->id = $data->slideinstanceid;
@@ -307,18 +360,29 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
     }
 
 
+    /**
+     * Delete custom instance.
+     *
+     * @param int $slideinstanceid
+     */
     protected function delete_custom_instance(int $slideinstanceid) {
         global $DB;
 
         $shortname = static::slide_shortname();
         $dbman = $DB->get_manager();
 
-        $table = new xmldb_table('slidetype_'.$shortname);
+        $table = new xmldb_table('slidetype_' . $shortname);
         if ($dbman->table_exists($table)) {
-            $DB->delete_records('slidetype_'.$shortname, ['slideinstanceid' => $slideinstanceid]);
+            $DB->delete_records('slidetype_' . $shortname, ['slideinstanceid' => $slideinstanceid]);
         }
     }
 
+    /**
+     * Update slide options.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
     protected function update_slide_options($data) {
         global $DB;
 
@@ -340,16 +404,13 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
 
         // Insert global options for slide instance.
         if ($data->slideinstanceid && $record = $DB->get_record('slides_options', ['slideinstanceid' => $data->slideinstanceid])) {
-
             $options->timemodified = time();
             $options->id = $record->id;
 
             if ($DB->update_record('slides_options', $options)) {
                 return $options->id;
             }
-
         } else {
-
             $options->timecreated = time();
             return $DB->insert_record('slides_options', $options);
         }
@@ -365,12 +426,10 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
         global $DB;
 
         try {
-
             $transaction = $DB->start_delegated_transaction();
 
             // ...Create/Update the slide instance.
             $slideinstanceid = $this->manage_slide_instance($data);
-
 
             if (empty($slideinstanceid)) {
                 throw new moodle_exception('slideinstancenotcreated', 'slides');
@@ -389,7 +448,6 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
             $this->update_slide_options($data);
 
             $transaction->allow_commit();
-
         } catch (\Exception $e) {
             // Extra cleanup steps.
             $transaction->rollback($e); // Rethrows exception.
@@ -397,31 +455,18 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
     }
 
 
+    /**
+     * Duplicate slide.
+     *
+     * @param int $slideinstanceid
+     * @param array $additionalinfo
+     * @return mixed
+     */
     public function duplicate_slide(int $slideinstanceid, array $additionalinfo) {
         global $DB, $PAGE;
 
-        /* $formdata = $this->prepare_formdata($slideinstanceid);
-        $formdata->id = 0;
-        unset($formdata->options['id']);
-        unset($formdata->options['slideinstanceid']);
-        $formdata->slideinstanceid = 0; */
-
-       /*  if (isset($formdata->content)) {
-            array_walk($formdata->content, function (&$item) {
-                $item->id = 0;
-                if (isset($item->slideinstanceid)) {
-                    unset($item->slideinstanceid); //= 0;
-                }
-            });
-        } */
-
-        // $url = new moodle_url('/mod/slides/slide.php', ['id' => $PAGE->cm->id, 'action' => 'duplicate']);
-        // $this->slide_form($url, $additionalinfo)->data_postprocessing($formdata);
-
         $slideinstance = $DB->get_record('slides_slide', ['id' => $slideinstanceid]);
         $options = $DB->get_record('slides_options', ['slideinstanceid' => $slideinstanceid]);
-
-
 
         $transaction = $DB->start_delegated_transaction();
 
@@ -433,8 +478,8 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
             $options->id = $DB->insert_record('slides_options', $options);
 
             $i = 1;
-            if ($DB->get_manager()->table_exists('slidetype_'.$this->shortname)) {
-                $records = $DB->get_records('slidetype_'.$this->shortname, ['slideinstanceid' => $slideinstanceid]);
+            if ($DB->get_manager()->table_exists('slidetype_' . $this->shortname)) {
+                $records = $DB->get_records('slidetype_' . $this->shortname, ['slideinstanceid' => $slideinstanceid]);
                 foreach ($records as $record) {
                     unset($record->id);
                     $record->slideinstanceid = $newinstanceid;
@@ -443,7 +488,7 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
                     $i++;
                 }
                 // Insert the records.
-                $DB->insert_records('slidetype_'.$this->shortname, $inserts);
+                $DB->insert_records('slidetype_' . $this->shortname, $inserts);
             } else {
                 $this->duplicate_listen_options($slideinstanceid, $newinstanceid, $i);
             }
@@ -454,7 +499,6 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
             $this->update_duplicate_custom_tabledata($slideinstanceid, $newinstanceid);
 
             $transaction->allow_commit();
-
         } catch (\Exception $e) {
             // Extra cleanup steps.
             $transaction->rollback($e); // Rethrows exception.
@@ -464,29 +508,41 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
     }
 
 
-    public function update_duplicate_custom_tabledata(int $slideinstanceid, int $newinstanceid) : void {
-
+    /**
+     * Update duplicate custom tabledata.
+     *
+     * @param int $slideinstanceid
+     * @param int $newinstanceid
+     * @return void
+     */
+    public function update_duplicate_custom_tabledata(int $slideinstanceid, int $newinstanceid): void {
     }
 
     /**
      * Duplicate the listen options like audio.
      *
-     * @param [type] $slideinstanceid
-     * @param [type] $newinstanceid
+     * @param mixed $slideinstanceid
+     * @param mixed $newinstanceid
+     * @param int $index
      * @return void
      */
     public function duplicate_listen_options($slideinstanceid, $newinstanceid, int $index = 1) {
 
         $filearea = $this->shortname . '_listenaudio_' . $index;
         $context = $this->context;
-        // return $this->get_slide_file_url($filearea, $this->slidedata->slideinstanceid, 'mod_slides', $this->context);
         $context = ($context === null) ? \context_module::instance($this->cm->id) : $context;
 
         $fs = get_file_storage();
         $files = $fs->get_area_files(
-            $context->id, 'mod_slides', $filearea, $slideinstanceid, 'itemid, filepath, filename', false);
+            $context->id,
+            'mod_slides',
+            $filearea,
+            $slideinstanceid,
+            'itemid, filepath, filename',
+            false
+        );
 
-        if (empty($files) ) {
+        if (empty($files)) {
             return '';
         }
 
@@ -503,6 +559,12 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
         }
     }
 
+    /**
+     * Duplicate fileareas.
+     *
+     * @param mixed $slideinstanceid
+     * @param mixed $newinstanceid
+     */
     protected function duplicate_fileareas($slideinstanceid, $newinstanceid) {
         global $DB;
 
@@ -514,9 +576,15 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
 
             $fs = get_file_storage();
             $files = $fs->get_area_files(
-                $context->id, 'mod_slides', $filearea, $slideinstanceid, 'itemid, filepath, filename', false);
+                $context->id,
+                'mod_slides',
+                $filearea,
+                $slideinstanceid,
+                'itemid, filepath, filename',
+                false
+            );
 
-            if (empty($files) ) {
+            if (empty($files)) {
                 continue;
             }
 
@@ -537,31 +605,29 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
     /**
      * Delete the element settings.
      *
-     * @param int $instanceid
+     * @param mixed $slideinstanceid
      * @return boolean status.
      */
     public function delete_slide($slideinstanceid) {
         global $DB;
 
         try {
-
             $transaction = $DB->start_delegated_transaction();
             // Delete the slide instance.
-            $DB->delete_records('slides_slide', array('id' => $slideinstanceid));
+            $DB->delete_records('slides_slide', ['id' => $slideinstanceid]);
 
             if ($this->supports_custom_table()) {
                 $this->delete_custom_instance($slideinstanceid);
             }
 
             // Delete the element general settings.
-            $DB->delete_records('slides_options', array('slideinstanceid' => $slideinstanceid));
+            $DB->delete_records('slides_options', ['slideinstanceid' => $slideinstanceid]);
 
-            $DB->delete_records('slides_slide_completion', array('slideinstanceid' => $slideinstanceid));
+            $DB->delete_records('slides_slide_completion', ['slideinstanceid' => $slideinstanceid]);
 
             $transaction->allow_commit();
 
             return true;
-
         } catch (\Exception $e) {
             // Extra cleanup steps.
             // $transaction->rollback($e); // Rethrows exception.
@@ -584,9 +650,15 @@ abstract class slidetype implements slidetype_interface, \templatable, \renderab
         return true;
     }
 
-    public function split_dynamic_content($data, $mform) : void {
+    /**
+     * Split dynamic content.
+     *
+     * @param mixed $data
+     * @param mixed $mform
+     * @return void
+     */
+    public function split_dynamic_content($data, $mform): void {
         $autohelper = new autohelper($this->context);
         $autohelper->update_module_files($data, $this, $mform);
     }
-
 }

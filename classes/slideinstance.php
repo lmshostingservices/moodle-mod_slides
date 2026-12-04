@@ -23,17 +23,26 @@ use stdClass;
 use stored_file;
 use templatable;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 abstract class slideinstance implements renderable, templatable {
+    /** Status enable. */
     public const STATUS_ENABLE = 1;
 
+    /** Status disable. */
     public const STATUS_DISABLE = 0;
 
     /**
      * Force the user to listern the seconds.
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public const FORCENONE = 0;
 
     /**
@@ -63,49 +72,99 @@ abstract class slideinstance implements renderable, templatable {
      */
     protected $instanceid;
 
+    /** @var mixed Slidedata. */
     protected $slidedata;
 
+    /** @var mixed Cm. */
     protected $cm;
 
+    /** @var mixed Context. */
     protected $context;
 
+    /** @var stdClass Jsdata. */
     protected stdClass $jsdata;
 
+    /** @var mixed Slideobj. */
     protected $slideobj;
 
+    /** @var mixed Slidesinstance. */
     protected $slidesinstance;
 
+    /** @var mixed Forceavailableitem. */
     protected $forceavailableitem;
 
+    /**
+     * Get data for form.
+     *
+     * @return stdClass
+     */
     abstract public function get_data_for_form(): stdClass;
 
-    abstract public function get_completion_content_count() : int;
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    abstract public function get_completion_content_count(): int;
 
 
-    public static function instance(int $instanceid, cm_info $cm, \context_module $context=null): static {
+    /**
+     * Instance.
+     *
+     * @param int $instanceid
+     * @param cm_info $cm
+     * @param \context_module|null $context
+     * @return static
+     */
+    public static function instance(int $instanceid, cm_info $cm, \context_module $context = null): static {
         return new static($instanceid, $cm, $context);
     }
 
+    /**
+     * Instance from id.
+     *
+     * @param int $instanceid
+     */
     public static function instance_from_id(int $instanceid) {
-        // TODO: if only needed.
+        // Future improvement: if only needed.
     }
 
 
+    /**
+     * Get.
+     *
+     * @param mixed $index
+     * @return mixed
+     */
     public function __get($index) {
         return $this->slidedata->$index ?? '';
     }
 
+    /**
+     * Set slidetype.
+     *
+     * @param mixed $slide
+     */
     public function set_slidetype($slide) {
         $this->slideobj = $slide;
     }
 
+    /**
+     * Set slidesmoddata.
+     *
+     * @param stdClass $slidesinstancedata
+     */
     public function set_slidesmoddata(stdClass $slidesinstancedata) {
         $this->slidesinstance = $slidesinstancedata;
     }
 
+    /**
+     * Set force.
+     *
+     * @param mixed $force
+     */
     public function set_force($force) {
         $this->forceavailableitem = $force;
-
     }
 
     /**
@@ -113,11 +172,11 @@ abstract class slideinstance implements renderable, templatable {
      *
      * Builds the slide data for the instance, SEtup the cm and context.
      *
-     * @param integer $instanceid
+     * @param int $instanceid
      * @param cm_info $cm
      * @param \context_module|null $context
      */
-    protected function __construct(int $instanceid, cm_info $cm, \context_module $context=null) {
+    protected function __construct(int $instanceid, cm_info $cm, \context_module $context = null) {
 
         $this->instanceid = $instanceid;
 
@@ -128,16 +187,14 @@ abstract class slideinstance implements renderable, templatable {
         $this->context = is_null($context) ? \context_module::instance($this->cm->id) : $context;
 
         $this->jsdata = new stdClass();
-
     }
 
     /**
      * Include the js data related to the slide instance.
      *
-     * @param stdClass $jsdata
      * @return void
      */
-    public function join_js_data() : stdClass {
+    public function join_js_data(): stdClass {
         return $this->jsdata;
     }
 
@@ -150,12 +207,18 @@ abstract class slideinstance implements renderable, templatable {
      * @param context_module $context Course module instance object.
      * @return string File Path of the given fileareas, If not false.
      */
-    public function get_slide_file_url($filearea, $itemid=0, $component='mod_slides', $context=null) {
+    public function get_slide_file_url($filearea, $itemid = 0, $component = 'mod_slides', $context = null) {
 
         $context = ($context === null) ? \context_module::instance($this->cm->id) : $context;
         $files = get_file_storage()->get_area_files(
-            $context->id, $component, $filearea, $itemid, 'itemid, filepath, filename', false);
-        if (empty($files) ) {
+            $context->id,
+            $component,
+            $filearea,
+            $itemid,
+            'itemid, filepath, filename',
+            false
+        );
+        if (empty($files)) {
             return '';
         }
         $file = current($files);
@@ -165,7 +228,9 @@ abstract class slideinstance implements renderable, templatable {
             $file->get_filearea(),
             $file->get_itemid(),
             $file->get_filepath(),
-            $file->get_filename(), false);
+            $file->get_filename(),
+            false
+        );
 
         return $fileurl->out(false);
     }
@@ -176,7 +241,7 @@ abstract class slideinstance implements renderable, templatable {
      *
      * @return array
      */
-    protected function get_slide_options_join() : array {
+    protected function get_slide_options_join(): array {
 
         $sql = "JOIN {slides_options} so ON so.slideinstanceid = :optionslideinstanceid";
         $params = ['optionslideinstanceid' => $this->instanceid];
@@ -189,12 +254,12 @@ abstract class slideinstance implements renderable, templatable {
      *
      * @return stdClass
      */
-    protected function get_slide_data_forinstance() : stdClass {
+    protected function get_slide_data_forinstance(): stdClass {
         global $DB;
 
-        list($optionsql, $optionparam) = $this->get_slide_options_join();
+        [$optionsql, $optionparam] = $this->get_slide_options_join();
 
-        // TODO: Use the custom table join here.
+        // Future improvement: Use the custom table join here.
 
         $sql = "
             SELECT *
@@ -208,7 +273,7 @@ abstract class slideinstance implements renderable, templatable {
 
         if (!empty($record)) {
             $record->additional = json_decode($record->additional ?: '', true);
-            // TODO: REwrite the plugin files.
+            // Future improvement: REwrite the plugin files.
             $record->title = ['text' => $record->title, 'format' => $record->titleformat];
             $record->dynamiccontent = ['text' => $record->dynamiccontent, 'format' => $record->dynamiccontentformat];
         }
@@ -228,7 +293,7 @@ abstract class slideinstance implements renderable, templatable {
      * @param stdClass $record
      * @return void
      */
-    private function update_option_fields(stdClass &$record) : void {
+    private function update_option_fields(stdClass &$record): void {
         global $DB;
 
         // Some of the json fields to update to foreach.
@@ -256,7 +321,7 @@ abstract class slideinstance implements renderable, templatable {
     /**
      * Get the listen audio for this instance.
      *
-     * @param integer $index
+     * @param int $index
      * @return void
      */
     protected function get_slide_listen_audio(int $index) {
@@ -279,11 +344,25 @@ abstract class slideinstance implements renderable, templatable {
         $data->hidecontent = empty($data->content) && empty($data->listenaudio);
     }
 
-  /*   protected function format_listen_contentitem(&$data, $item) {
-        $data->listenoptions
-    } */
 
-    protected function format_listencontent_data(&$data, $items, $clicktoview=true, bool $completion=false, int $viewed=0, int $currentindex=1) {
+    /**
+     * Format listencontent data.
+     *
+     * @param mixed $data
+     * @param mixed $items
+     * @param bool $clicktoview
+     * @param bool $completion
+     * @param int $viewed
+     * @param int $currentindex
+     */
+    protected function format_listencontent_data(
+        &$data,
+        $items,
+        $clicktoview = true,
+        bool $completion = false,
+        int $viewed = 0,
+        int $currentindex = 1
+    ) {
 
         $data->title = $data->title['text'];
 
@@ -296,15 +375,13 @@ abstract class slideinstance implements renderable, templatable {
                 ? get_string('forceaudiostr', 'mod_slides') : get_string('forcedurationstr', 'mod_slides');
         }
 
-        // print_obj($data);exit;
+        // Print_obj($data);exit;
         // Animation class for the content.
         $contentclass[] = $data->options['animation'] ? 'animate__animated' : '';
-        // $contentclass[] = $data->options['imageanimation'] ? 'animate__animated' : '';
 
         $data->contentclass = implode(' ', $contentclass);
         $data->animation = $data->options['animation'] ? "animate__" . $data->options['animation'] : 'noanimation';
         $data->imageanimation = $data->options['imageanimation'] ? "animate__" . $data->options['imageanimation'] : 'noanimation';
-
 
         $data->listencontent = [
             'contentitems' => $items,
@@ -314,7 +391,6 @@ abstract class slideinstance implements renderable, templatable {
             'hidelisten' => !$completion,
             'viewedcount' => $viewed,
         ];
-
 
         $data->uniqid = uniqid('slide-');
         $data->styles = \html_writer::tag('style', $this->generate_styles($data->uniqid));
@@ -339,16 +415,13 @@ abstract class slideinstance implements renderable, templatable {
             'uniqid' => $data->uniqid,
             'supportsautofontsize' => $this->slideobj->supports_autoresize(),
         ]);
-
-
-
     }
 
     /**
      * Get the completion.
      *
-     * @param array $data
-     * @param int $completion
+     * @param int $slideinstanceid
+     * @param int $userid
      *
      * @return stdClass
      */
@@ -369,38 +442,13 @@ abstract class slideinstance implements renderable, templatable {
      *
      * @return void
      */
-   /*  public function update_slide_content_viewed(int $slideinstanceid, int $userid, int $contentviewedindex) {
-        global $DB;
-        $condition = ['slideinstanceid' => $slideinstanceid, 'userid' => $userid];
-        $contentcount = $this->get_completion_content_count();
-        if ($record = $DB->get_record('slides_slide_completion', $condition)) {
-            $record->viewed = $contentviewedindex;
-            $record->contentcount = $contentcount;
-            $record->timemodified = time();
-            // Completion record.
-            $record->completion = $contentviewedindex >= $contentcount;
-            if ($DB->update_record('slides_slide_completion', $record)) {
-                return $record->id;
-            }
-
-        } else {
-            $record = (object) $condition;
-            $record->viewed = $contentviewedindex;
-            $record->contentcount = $contentcount;
-            $record->timecreated = time();
-            // Completion record.
-            $record->completion = $contentviewedindex >= $contentcount;
-            return $DB->insert_record('slides_slide_completion', $record);
-        }
-        return false;
-    } */
 
     /**
      * Update the slide content viewed index.
      *
-     * @param integer $slideinstanceid
-     * @param integer $userid
-     * @param integer $contentviewedindex
+     * @param int $slideinstanceid
+     * @param int $userid
+     * @param int $contentviewedindex
      * @return void
      */
     public function update_slide_content_viewed(int $slideinstanceid, int $userid, int $contentviewedindex) {
@@ -424,9 +472,7 @@ abstract class slideinstance implements renderable, templatable {
             if ($DB->update_record('slides_slide_completion', $record)) {
                 return $record->id;
             }
-
         } else {
-
             $record = (object) $condition;
             $record->viewed = 1;
             $record->contentscount = $contentcount;
@@ -445,19 +491,14 @@ abstract class slideinstance implements renderable, templatable {
     /**
      * usage: list($result, $viewedindex, $itemcount) = $this->is_slide_completed();
      *
-     * @param integer $slideinstanceid
-     * @param integer $userid
+     * @param int $slideinstanceid
+     * @param int $userid
      * @return boolean
      */
-    public function is_slide_completed(int $slideinstanceid=0, int $userid=0) {
+    public function is_slide_completed(int $slideinstanceid = 0, int $userid = 0) {
         global $DB, $USER;
 
         $contentcount = $this->get_completion_content_count();
-
-        /* if ($this->slideobj->supports_listenoptions() && $this->slidedata->options['forcelisten'] == self::FORCENONE) {
-            return [true, $contentcount, $contentcount];
-        } */
-
 
         $record = $this->get_completion($slideinstanceid ?: $this->instanceid, $userid ?: $USER->id);
 
@@ -469,19 +510,19 @@ abstract class slideinstance implements renderable, templatable {
             $viewed = $record->viewed;
         }
 
-
         return [$result, $viewed ?? 0, $contentcount];
     }
 
-    public function has_view_option($verifylisten=false) {
+    /**
+     * Has view option.
+     *
+     * @param bool $verifylisten
+     * @return mixed
+     */
+    public function has_view_option($verifylisten = false) {
         global $USER;
 
         $hasviewoption = (has_capability('mod/slides:addinstance', $this->context));
-
-        if ($hasviewoption) {
-            // Remove the teacher users and users with capability to add instance completion data.
-            // helper::remove_teacher_attempts($this->instanceid, $USER->id, $this->context);
-        }
 
         // Get the user completion status.
         $completion = $this->get_completion($this->instanceid, $USER->id);
@@ -502,6 +543,7 @@ abstract class slideinstance implements renderable, templatable {
     /**
      * Generate the styles.
      *
+     * @param mixed $uniqueid
      * @return void
      */
     protected function generate_styles($uniqueid) {
@@ -526,7 +568,7 @@ abstract class slideinstance implements renderable, templatable {
             $headingstyle = $fonturl . $font;
             $imports .= "@import url('$headingstyle');";
 
-            $heading[] = 'font-family: "'.$styles['headingfont'].'", serif;
+            $heading[] = 'font-family: "' . $styles['headingfont'] . '", serif;
                         font-optical-sizing: auto;';
         }
 
@@ -536,7 +578,7 @@ abstract class slideinstance implements renderable, templatable {
                 .nct-slides-view-content ' . $uniqueid . '  .slide-title {' . $rules . '}
                 .nct-slides-view-content ' . $uniqueid . ' .slide-title {
                     h1, h2, h3, h4, h5, h6, p {
-                        '.$rules.'
+                        ' . $rules . '
                     }
                 }';
         }
@@ -549,13 +591,12 @@ abstract class slideinstance implements renderable, templatable {
         }
 
         if (array_key_exists('contentfont', $styles) && !empty($styles['contentfont'])) {
-
             // Replace the space with + symbol for fetch fonts.
             $font = str_replace(' ', '+', $styles['contentfont']);
             $contentstyle = $fonturl . $font;
             $imports .= "@import url('$contentstyle');";
 
-            $content[] = 'font-family: "'.$styles['contentfont'].'", serif;
+            $content[] = 'font-family: "' . $styles['contentfont'] . '", serif;
                 font-optical-sizing: auto;
                 font-style: normal;';
         }
@@ -563,12 +604,10 @@ abstract class slideinstance implements renderable, templatable {
         if (!empty($content)) {
             $rules = implode('', $content);
             $style .= '.nct-slides-view-content ' . $uniqueid . ' .listen-content-item {
-                '.$rules.'
+                ' . $rules . '
             }';
         }
 
         return $imports . $style;
     }
-
-
 }

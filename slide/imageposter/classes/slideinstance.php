@@ -19,7 +19,7 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace slidetype_imageposter;
@@ -29,31 +29,49 @@ use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 1;
 
-   /*  public static function instance(int $instanceid): self  {
-        return new self($instanceid);
-    } */
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
         return self::COMPLETION_COUNT;
     }
 
+    /**
+     * Get data for form.
+     *
+     * @return stdClass
+     */
     public function get_data_for_form(): stdClass {
 
-        /* $this->slidedata->introcontent = $this->slidedata->additional ?? [];
-
-        $this->slidedata->introimageheight = $this->slidedata->additional['introimageheight'] ?? '';
- */
         // Todo update intro image.
 
         return $this->slidedata;
     }
 
 
+    /**
+     * Export for template.
+     *
+     * @param renderer_base $output
+     * @return mixed
+     */
     public function export_for_template(renderer_base $output) {
         global $OUTPUT;
 
@@ -62,7 +80,7 @@ class slideinstance extends \mod_slides\slideinstance {
         $this->slidedata->posterimage = $this->get_slide_file_url('posterimage', $this->slidedata->slideinstanceid, 'mod_slides');
         $data = $this->slidedata;
 
-        list($viewedindex, $completed) = $this->has_view_option();
+        [$viewedindex, $completed] = $this->has_view_option();
 
         if (empty($this->slidedata->posterimage)) {
             $completed = true;
@@ -74,7 +92,7 @@ class slideinstance extends \mod_slides\slideinstance {
         // Image block.
         $content = html_writer::start_div('img-block');
         $content .= html_writer::img($this->slidedata->posterimage, $this->slidedata->name, [
-            'class' => 'd-block w-100'
+            'class' => 'd-block w-100',
         ]);
         $content .= html_writer::end_div();
 
@@ -89,12 +107,9 @@ class slideinstance extends \mod_slides\slideinstance {
         // Inlcudes the listen options related data for the item.
         $this->include_listen_data($content, $index);
 
-
         // Format the listen content.
         $this->format_listencontent_data($data, [$content], true, $completed, $viewedindex, $index);
 
         return $data;
-
     }
-
 }

@@ -16,9 +16,20 @@
 
 namespace slidetype_matching;
 
+/**
+ * Slideform class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideform extends \mod_slides\form\general_slide_form {
+    /** @var bool Supportaudio. */
     protected bool $supportaudio = false;
 
+    /**
+     * Definition.
+     */
     public function definition() {
         global $PAGE;
 
@@ -34,7 +45,6 @@ class slideform extends \mod_slides\form\general_slide_form {
         $mform->addElement('header', 'slidesettings', get_string('pluginname', 'slidetype_matching'));
         $mform->setExpanded('slidesettings');
 
-
         $options = array_combine(range(1, 8), range(1, 8));
 
         $mform->addElement('select', 'additional[matchingcount]', get_string('matchingscount', 'slidetype_matching'), $options);
@@ -45,9 +55,9 @@ class slideform extends \mod_slides\form\general_slide_form {
         ]);
 
         $PAGE->requires->js_amd_inline("
-            document.querySelector('select[name=\"additional[matchingcount]\"]') !== null ? document.querySelector('select[name=\"additional[matchingcount]\"]')
-                .onchange = (e) => document.querySelector('input[name=updatematchingcount]').click() : ''; "
-        );
+            document.querySelector('select[name=\"additional[matchingcount]\"]') !== null ? " .
+                "document.querySelector('select[name=\"additional[matchingcount]\"]')
+                .onchange = (e) => document.querySelector('input[name=updatematchingcount]').click() : ''; ");
 
         $mform->addElement('static', 'contentsection', '');
     }
@@ -57,10 +67,10 @@ class slideform extends \mod_slides\form\general_slide_form {
      * Definied the matchings form fields to attach with form after the forms are defined,
      *
      * @return void
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public function definition_after_data() {
         global $PAGE;
 
@@ -71,39 +81,41 @@ class slideform extends \mod_slides\form\general_slide_form {
         // Tab content config.
         $this->definition_matchings($mform, $matchingscount);
 
-        // $this->include_listen_options();
-
         $this->include_animations(false);
 
         $this->include_appearance();
 
         $this->add_action_buttons();
 
-        // $mform->setDefault('name', get_string('matchingactivity', 'mod_slides'));
-
         parent::definition_after_data();
-
     }
 
     /**
      * Definition of the matchings configs.
+     *
+     * @param mixed $mform
+     * @param mixed $matchingscount
      */
     public function definition_matchings(&$mform, $matchingscount) {
 
         for ($i = 1; $i <= $matchingscount; $i++) {
-
             $list[] = &$mform->addElement('header', "contentsectionhdr", get_string('contentheader', 'slidetype_matching'));
 
             $list[] = &$mform->addElement('hidden', "content[$i][id]");
             $mform->setType("content[$i][id]", PARAM_INT);
 
             // Content 1.
-            $list[] = &$mform->addElement('editor', "content[$i]", get_string('content', 'slidetype_matching', $i), ['rows' => 7], slides_get_editor_options($this->context));
+            $list[] = &$mform->addElement(
+                'editor',
+                "content[$i]",
+                get_string('content', 'slidetype_matching', $i),
+                ['rows' => 7],
+                slides_get_editor_options($this->context),
+            );
 
             // Content 1 Audio.
             $list[] = &$mform->addElement('text', "answer[$i]", get_string('answer', 'slidetype_matching', $i));
             $mform->setType("answer[$i]", PARAM_TEXT);
-
         }
 
         foreach ($list as &$element) {
@@ -115,16 +127,16 @@ class slideform extends \mod_slides\form\general_slide_form {
     /**
      * Undocumented function
      *
-     * @param [type] $data
+     * @param mixed $data
+     * @param array $areas
      * @return void
      */
-    protected function prepare_additional_file_editors(&$data, array $areas=[]) {
+    protected function prepare_additional_file_editors(&$data, array $areas = []) {
         global $DB;
 
         parent::prepare_additional_file_editors($data, $areas);
 
         if (!empty($data->slideinstanceid)) {
-
             // Get the contents of the image and text.
             $contents = $DB->get_records('slidetype_matching', ['slideinstanceid' => $data->slideinstanceid]);
 
@@ -134,10 +146,15 @@ class slideform extends \mod_slides\form\general_slide_form {
                 $filearea = "matchingcontent_";
 
                 foreach ($contents as $content) {
-
                     $draftitemid = file_get_submitted_draft_itemid("content[$i]");
-                    $contenttext = file_prepare_draft_area($draftitemid, $this->context->id, 'mod_slides',
-                        $filearea . $i, $data->slideinstanceid, slides_get_editor_options($this->context), $content->content
+                    $contenttext = file_prepare_draft_area(
+                        $draftitemid,
+                        $this->context->id,
+                        'mod_slides',
+                        $filearea . $i,
+                        $data->slideinstanceid,
+                        slides_get_editor_options($this->context),
+                        $content->content
                     );
 
                     $format = $content->contentformat;
@@ -155,5 +172,4 @@ class slideform extends \mod_slides\form\general_slide_form {
             }
         }
     }
-
 }

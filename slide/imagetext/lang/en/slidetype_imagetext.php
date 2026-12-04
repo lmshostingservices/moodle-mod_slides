@@ -19,16 +19,14 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Imagetext - slide';
-$string['slidedescription'] = 'Imagetext slide for the slides module';
-$string['contentimage'] = 'Content image ';
-$string['contentimageheight'] = 'Content image height';
 $string['content'] = 'Content';
 $string['contentimage'] = 'Content image';
 $string['contentimageheight'] = 'Content image height';
-$string['right'] = 'Right';
-$string['left'] = 'Left';
 $string['imagedirection'] = 'Content image direction';
+$string['left'] = 'Left';
+$string['pluginname'] = 'Imagetext - slide';
+$string['right'] = 'Right';
+$string['slidedescription'] = 'Imagetext slide for the slides module';

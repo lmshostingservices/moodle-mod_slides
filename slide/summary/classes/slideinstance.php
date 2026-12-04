@@ -20,17 +20,26 @@ use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 8;
 
     /**
      * Display the content image in left side.
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public const IMAGELEFT = 1;
 
     /**
@@ -38,14 +47,16 @@ class slideinstance extends \mod_slides\slideinstance {
      */
     public const IMAGERIGHT = 0;
 
-   /*  public static function instance(int $instanceid): self  {
-        return new self($instanceid);
-    } */
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
         $contents = $this->get_contents();
         $contents = array_filter($contents, fn($value) => $value->content);
-        return !empty($contents) ? count($contents): self::COMPLETION_COUNT;
+        return !empty($contents) ? count($contents) : self::COMPLETION_COUNT;
     }
 
     /**
@@ -91,12 +102,11 @@ class slideinstance extends \mod_slides\slideinstance {
 
         $this->get_data_for_form();
 
-        // $this->slidedata->contentimage = $this->get_slide_file_url('contentimage', $this->slidedata->slideinstanceid, 'mod_slides');
         $data = $this->slidedata;
 
         $data->contents = array_filter($data->contents, fn($value) => $value->content);
 
-        list($viewedindex, $completed) = $this->has_view_option();
+        [$viewedindex, $completed] = $this->has_view_option();
         // User viewed the count of listen content, or completes the slide before or has option to view.
         $viewedindex = $completed ? $this->get_completion_content_count() : $viewedindex;
 
@@ -111,16 +121,21 @@ class slideinstance extends \mod_slides\slideinstance {
                 $viewed = $viewedindex >= $index || $completed;
 
                 $text = file_rewrite_pluginfile_urls(
-                    $content->content, 'pluginfile.php', $this->context->id, 'mod_slides', 'summarycontent_' . $index, $content->slideinstanceid);
+                    $content->content,
+                    'pluginfile.php',
+                    $this->context->id,
+                    'mod_slides',
+                    'summarycontent_' . $index,
+                    $content->slideinstanceid
+                );
 
-                // TODO: File rewrite url.
+                // Future improvement: File rewrite url.
                 $item = (object) [
                     'contentitemindex' => $index,
                     'content' => $text,
                     'viewed' => $viewed, // Viewed status of this slide.
                     'currentitem' => true,
                     'notavailable' => $notavailable,
-                    // 'completed' => $completed ? true : false,
                 ];
 
                 // Inlcudes the listen options related data for the item.
@@ -142,7 +157,5 @@ class slideinstance extends \mod_slides\slideinstance {
         $this->format_listencontent_data($data, $listenitems, true, $completed, $viewedindex, $index);
 
         return $data;
-
     }
-
 }

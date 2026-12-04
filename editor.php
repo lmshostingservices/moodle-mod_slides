@@ -20,7 +20,7 @@
  * @package    mod_slides
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author     LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require_once('../../config.php');
@@ -36,14 +36,14 @@ if (!$cm = get_coursemodule_from_id('slides', $id)) {
     throw new moodle_exception('invalidcoursemodule', 'slides');
 }
 
-$PAGE->set_url('/mod/slides/editor.php', array('id' => $cm->id, 'sesskey' => sesskey()));
+$PAGE->set_url('/mod/slides/editor.php', ['id' => $cm->id, 'sesskey' => sesskey()]);
 
-if (!$course = $DB->get_record('course', array('id' => $cm->course))) {
+if (!$course = $DB->get_record('course', ['id' => $cm->course])) {
     throw new moodle_exception('invalidcourse', 'core');  // NOTE As above.
 }
 require_course_login($course, false, $cm);
 
-if (!$data = $DB->get_record('slides', array('id' => $cm->instance))) {
+if (!$data = $DB->get_record('slides', ['id' => $cm->instance])) {
     throw new moodle_exception('moduleinstancemissing', 'slides');
 }
 $context = context_module::instance($cm->id);
@@ -52,7 +52,7 @@ require_sesskey();
 
 require_capability('mod/slides:viewslideeditor', $context);
 
-$PAGE->set_title($course->shortname.': '.$data->name);
+$PAGE->set_title($course->shortname . ': ' . $data->name);
 $PAGE->set_heading($course->fullname);
 $PAGE->set_activity_record($data);
 $PAGE->add_body_class('limitedwidth');

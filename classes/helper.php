@@ -20,27 +20,33 @@ use stdClass;
 use html_writer;
 use mod_slides_mod_form;
 
+/**
+ * Helper class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class helper {
     /**
      * Returns the given slides class instance object.
      *
-     * @param int|string $slide
+     * @param mixed $slidetype
      * @param int|null $cmid
+     * @param mixed $exist
      * @return \slides
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
-    public static function get_slide($slidetype, $cmid=null, $exist=MUST_EXIST) {
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
+    public static function get_slide($slidetype, $cmid = null, $exist = MUST_EXIST) {
         global $DB;
 
         if (is_number($slidetype)) {
             $slidetype = $DB->get_field('slides_type', 'shortname', ['id' => $slidetype]);
         }
 
-        // echo $slidetype;
         $slideclass = self::get_slideclass($slidetype);
-        // echo $slideclass;
         if (class_exists($slideclass) && is_subclass_of($slideclass, "mod_slides\slidetype")) {
             return new $slideclass($cmid, []);
         } else if ($exist == MUST_EXIST) {
@@ -62,7 +68,6 @@ class helper {
 
         $li = [];
         foreach ($plugins as $plugin => $version) {
-
             $slideobj = self::get_slide($plugin, $cmid, IGNORE_MISSING);
 
             if (empty($slideobj)) {
@@ -77,7 +82,8 @@ class helper {
             $description = html_writer::span($info->description, 'slide-description');
             $name = html_writer::span($info->name, 'slide-name');
 
-            $li[$slideobj::LISTORDER] = html_writer::tag('li',
+            $li[$slideobj::LISTORDER] = html_writer::tag(
+                'li',
                 $info->icon . $name,
                 ['data-slidetype' => $info->shortname, 'class' => 'slide-item']
             );
@@ -91,7 +97,7 @@ class helper {
     /**
      * Get the slide type class namespace.
      *
-     * @param [type] $slidetype
+     * @param string $slidetype
      * @return string
      */
     public static function get_slideclass(string $slidetype) {
@@ -99,7 +105,14 @@ class helper {
         return '\slidetype_' . $slidetype . '\slide';
     }
 
-    public static function is_slides_completed(int $slidesid, int $userid=0) {
+    /**
+     * Is slides completed.
+     *
+     * @param int $slidesid
+     * @param int $userid
+     * @return mixed
+     */
+    public static function is_slides_completed(int $slidesid, int $userid = 0) {
         global $DB, $USER;
 
         if ($completion = $DB->get_record('slides_completion', ['slidesid' => $slidesid, 'userid' => $userid ?: $USER->id])) {
@@ -109,28 +122,35 @@ class helper {
         return false;
     }
 
-    public static function update_slides_completion(int $slidesid, int $userid=0) {
+    /**
+     * Update slides completion.
+     *
+     * @param int $slidesid
+     * @param int $userid
+     * @return mixed
+     */
+    public static function update_slides_completion(int $slidesid, int $userid = 0) {
         global $DB, $USER;
 
-        // Try to fetch the existing record in the 'completion' table for the user and course
-        $completion = $DB->get_record('slides_completion', ['slidesid' => $slidesid, 'userid' => $userid ?: $USER->id], '*', IGNORE_MULTIPLE);
+        // Try to fetch the existing record in the 'completion' table for the user and course.
+        $completion = $DB->get_record(
+            'slides_completion',
+            ['slidesid' => $slidesid, 'userid' => $userid ?: $USER->id],
+            '*',
+            IGNORE_MULTIPLE,
+        );
 
-        // If the record exists, increment the 'tabviewed' field
+        // If the record exists, increment the 'tabviewed' field.
         $sql = 'SELECT count(*)
                 FROM {slides_slide_completion}
                 WHERE userid = :userid AND completion=:completion AND slideinstanceid IN (
                     SELECT id FROM {slides_slide} WHERE slidesid = :slidesid
                 )';
 
-        $slideviewed = $DB->count_records_sql($sql, ['slidesid' => $slidesid, 'userid'=> $userid ?: $USER->id, 'completion' => 1]);
+        $slideviewed = $DB->count_records_sql($sql, ['slidesid' => $slidesid, 'userid' => $userid ?: $USER->id, 'completion' => 1]);
         $slidecount = $DB->count_records('slides_slide', ['slidesid' => $slidesid, 'status' => slideinstance::STATUS_ENABLE]);
 
         if ($completion) {
-
-            /* if ($completion->slideviewed >= $slidecount) {
-                return null;
-            } */
-
             $completion->slideviewed = $slideviewed;
             $completion->slidecount = $slidecount;
             $completion->completion = $slideviewed >= $slidecount;
@@ -152,7 +172,13 @@ class helper {
         }
     }
 
-    public static function get_slides_slide_list($slidesid) : array {
+    /**
+     * Get slides slide list.
+     *
+     * @param mixed $slidesid
+     * @return array
+     */
+    public static function get_slides_slide_list($slidesid): array {
         global $DB, $PAGE;
 
         $jsdata = [];
@@ -162,16 +188,25 @@ class helper {
         // Without this, slides added/reordered after initial creation have higher
         // DB ids and appear at the end of the array — causing the "jumps to last
         // slide" bug where e.g. slide 7's next is slide 19 instead of slide 8.
-        $slideinstances = $DB->get_records('slides_slide', ['slidesid' => $slidesid, 'status' => slideinstance::STATUS_ENABLE], 'sortorder ASC');
+        $slideinstances = $DB->get_records(
+            'slides_slide',
+            ['slidesid' => $slidesid, 'status' => slideinstance::STATUS_ENABLE],
+            'sortorder ASC',
+        );
 
         if (empty($slideinstances)) {
             return [];
         }
 
         return $slideinstances;
-
     }
 
+    /**
+     * Get next slide.
+     *
+     * @param int $slideinstanceid
+     * @return mixed
+     */
     public static function get_next_slide(int $slideinstanceid) {
         global $DB;
 
@@ -194,6 +229,13 @@ class helper {
     }
 
 
+    /**
+     * Get slide from instance.
+     *
+     * @param int $slideinstanceid
+     * @param int $cmid
+     * @return mixed
+     */
     public static function get_slide_from_instance(int $slideinstanceid, int $cmid) {
         global $DB;
 
@@ -208,6 +250,13 @@ class helper {
         return $slide;
     }
 
+    /**
+     * Backup include files.
+     *
+     * @param mixed $pluginfile
+     * @param mixed $pluginname
+     * @return mixed
+     */
     public static function backup_include_files($pluginfile, $pluginname) {
         global $DB;
 
@@ -217,9 +266,14 @@ class helper {
         foreach ($list as $filearea) {
             $pluginfile->annotate_files('mod_slides', $filearea, null);
         }
-        // return $list;
     }
 
+    /**
+     * Backup get relatedfiles.
+     *
+     * @param mixed $pluginname
+     * @return mixed
+     */
     public static function backup_get_relatedfiles($pluginname) {
         $areas = \mod_slides\slide_editor::get_slides_areafiles();
         return $areas[$pluginname] ?? [];
@@ -278,10 +332,13 @@ class helper {
         // Per-slide completion for every slide in this activity.
         $slideids = $DB->get_fieldset_select('slides_slide', 'id', 'slidesid = :sid', ['sid' => $slidesid]);
         if (!empty($slideids)) {
-            list($insql, $inparams) = $DB->get_in_or_equal($slideids, SQL_PARAMS_NAMED);
+            [$insql, $inparams] = $DB->get_in_or_equal($slideids, SQL_PARAMS_NAMED);
             $inparams['userid'] = $userid;
-            $DB->delete_records_select('slides_slide_completion',
-                "slideinstanceid $insql AND userid = :userid", $inparams);
+            $DB->delete_records_select(
+                'slides_slide_completion',
+                "slideinstanceid $insql AND userid = :userid",
+                $inparams
+            );
         }
     }
 
@@ -297,5 +354,4 @@ class helper {
     public static function backup_include_listenaudio($activityid) {
         return [];
     }
-
 }

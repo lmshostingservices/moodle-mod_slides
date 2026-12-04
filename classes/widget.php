@@ -19,15 +19,19 @@ namespace mod_slides;
 use moodle_url;
 use renderer_base;
 
-class widget implements \templatable, \renderable {
+/**
+ * Widget class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class widget implements \renderable, \templatable {
     /**
      * Coursemodule instance
      *
      * @var cminfo
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     */
     protected $cm;
 
     /**
@@ -51,8 +55,10 @@ class widget implements \templatable, \renderable {
      */
     protected $instance;
 
+    /** @var mixed Slidesid. */
     protected $slidesid;
 
+    /** @var mixed Jsdata. */
     protected $jsdata;
 
     /**
@@ -76,16 +82,25 @@ class widget implements \templatable, \renderable {
         $this->jsdata = [];
     }
 
+    /**
+     * Initiate js.
+     */
     public function initiate_js() {
         global $PAGE;
 
         $PAGE->requires->data_for_js('slideOptions', $this->jsdata);
 
         $PAGE->requires->js_call_amd('mod_slides/nctslides', 'init', [
-            'contextid' => $this->cmcontext->id, 'slideid' => $this->cm->instance, 'cmid' => $this->cm->id
+            'contextid' => $this->cmcontext->id, 'slideid' => $this->cm->instance, 'cmid' => $this->cm->id,
         ]);
     }
 
+    /**
+     * Get.
+     *
+     * @param mixed $property
+     * @return mixed
+     */
     public function __get($property) {
         return property_exists($this, $property) ? $this->$property : false;
     }
@@ -95,14 +110,15 @@ class widget implements \templatable, \renderable {
      *
      * @param int|string $slide
      * @param int|null $cmid
+     * @param mixed $exist
      * @return \slides
      */
-    public static function get_slide($slide, $cmid=null, $exist=MUST_EXIST) {
+    public static function get_slide($slide, $cmid = null, $exist = MUST_EXIST) {
         global $DB;
         if (is_number($slide)) {
             $slide = $DB->get_field('slides_type', 'shortname', ['id' => $slide]);
         }
-        $class = 'slidetype_'.$slide.'\slide';
+        $class = 'slidetype_' . $slide . '\slide';
         if (class_exists($class)) {
             return new $class($cmid);
         } else if ($exist == MUST_EXIST) {
@@ -111,7 +127,12 @@ class widget implements \templatable, \renderable {
     }
 
 
-    protected function get_list_of_slides() : array {
+    /**
+     * Get list of slides.
+     *
+     * @return array
+     */
+    protected function get_list_of_slides(): array {
         global $DB;
 
         $sql = "
@@ -132,7 +153,7 @@ class widget implements \templatable, \renderable {
      *
      * @return string
      */
-    protected function generate_basic_container_styles() : string {
+    protected function generate_basic_container_styles(): string {
 
         $style = [];
 
@@ -143,7 +164,12 @@ class widget implements \templatable, \renderable {
         return implode('', $style);
     }
 
-    protected function get_slides_instance_slide_list() : array {
+    /**
+     * Get slides instance slide list.
+     *
+     * @return array
+     */
+    protected function get_slides_instance_slide_list(): array {
         global $DB, $PAGE;
 
         $jsdata = [];
@@ -157,10 +183,16 @@ class widget implements \templatable, \renderable {
         }
 
         return $slideinstances;
-
     }
 
-    public function render_slides($slideinstances, $force=false) {
+    /**
+     * Render slides.
+     *
+     * @param mixed $slideinstances
+     * @param bool $force
+     * @return mixed
+     */
+    public function render_slides($slideinstances, $force = false) {
         global $DB, $PAGE;
 
         if (empty($slideinstances)) {
@@ -171,7 +203,7 @@ class widget implements \templatable, \renderable {
 
         $rendered = [];
         // Convert the record to instance object for all the slide instance.
-        foreach($slideinstances as $key => $slide) {
+        foreach ($slideinstances as $key => $slide) {
             $type = $slide->slidetype;
             $slidetype = self::get_slide($type, $this->cm->id);
             $slideinstance = $slidetype->get_instance($slide->id);
@@ -183,8 +215,11 @@ class widget implements \templatable, \renderable {
             $jsdata[$slideinstance->slideinstanceid]->customslidemodule = $slidetype->includes_custom_jsmodule();
 
             $rendered[$key] = $slide;
-            // TODO: Don't rmeove this.
-            if (isset($jsdata[$slideinstance->slideinstanceid]->completed) && $jsdata[$slideinstance->slideinstanceid]->completed == false) {
+            // Future improvement: Don't rmeove this.
+            if (
+                isset($jsdata[$slideinstance->slideinstanceid]->completed)
+                && $jsdata[$slideinstance->slideinstanceid]->completed == false
+            ) {
                 break;
             }
         }
@@ -243,9 +278,11 @@ class widget implements \templatable, \renderable {
             'containerheight' => $this->instance->containerheight ?: '',
         ];
 
-
         $render = $PAGE->get_renderer('mod_slides');
-        $data['nextmoduleurl'] = $render->activity_navigation()->nextlink->url ?? new moodle_url('/course/view.php', ['id' => $this->course->id]);
+        $data['nextmoduleurl'] = $render->activity_navigation()->nextlink->url ?? new moodle_url(
+            '/course/view.php',
+            ['id' => $this->course->id],
+        );
 
         return $data;
     }

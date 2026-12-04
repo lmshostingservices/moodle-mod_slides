@@ -28,6 +28,11 @@
  * Provides the necessary information needed to restore slidetype_flip subplugin.
  */
 class restore_slidetype_flip_subplugin extends restore_subplugin {
+    /**
+     * Define slides subplugin structure.
+     *
+     * @return mixed
+     */
     protected function define_slides_subplugin_structure() {
         $paths = [];
 
@@ -38,6 +43,11 @@ class restore_slidetype_flip_subplugin extends restore_subplugin {
         return $paths;
     }
 
+    /**
+     * Process slidetype flip instance.
+     *
+     * @param mixed $data
+     */
     public function process_slidetype_flip_instance($data) {
         global $DB;
         $data = (object) $data;
@@ -47,8 +57,7 @@ class restore_slidetype_flip_subplugin extends restore_subplugin {
 
         $newid = $DB->insert_record('slidetype_flip', $data);
 
-        $this->set_mapping('slidetype_flip_'.$oldid, $oldslideinstanceid, $newid);
-
+        $this->set_mapping('slidetype_flip_' . $oldid, $oldslideinstanceid, $newid);
 
         $files = mod_slides\helper::backup_get_relatedfiles('flip');
 
@@ -57,4 +66,3 @@ class restore_slidetype_flip_subplugin extends restore_subplugin {
         }
     }
 }
-

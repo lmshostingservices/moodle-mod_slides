@@ -21,17 +21,26 @@ use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 1;
 
     /**
      * Display the content image in left side.
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    mod_slides
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public const IMAGELEFT = 1;
 
     /**
@@ -40,7 +49,12 @@ class slideinstance extends \mod_slides\slideinstance {
     public const IMAGERIGHT = 0;
 
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
         return self::COMPLETION_COUNT;
     }
 
@@ -89,7 +103,7 @@ class slideinstance extends \mod_slides\slideinstance {
         $this->slidedata->contentimage = $this->get_slide_file_url('contentimage', $this->slidedata->slideinstanceid, 'mod_slides');
         $data = $this->slidedata;
 
-        list($viewedindex, $completed) = $this->has_view_option(false);
+        [$viewedindex, $completed] = $this->has_view_option(false);
 
         // User viewed the count of listen content, or completes the slide before or has option to view.
         $viewedindex = $completed ? $this->get_completion_content_count() : $viewedindex;
@@ -101,12 +115,17 @@ class slideinstance extends \mod_slides\slideinstance {
         $listenitems = [];
         if (!empty($contents)) {
             foreach ($contents as $key => $content) {
-
                 $index = $key + 1;
 
                 $text = file_rewrite_pluginfile_urls(
-                    $content->content, 'pluginfile.php', $this->context->id, 'mod_slides', 'matchingcontent_'. $index, $content->slideinstanceid);
-                // TODO: File rewrite url.
+                    $content->content,
+                    'pluginfile.php',
+                    $this->context->id,
+                    'mod_slides',
+                    'matchingcontent_' . $index,
+                    $content->slideinstanceid
+                );
+                // Future improvement: File rewrite url.
                 $item = (object) [
                     'contentid' => $content->id,
                     'contentitemindex' => $index,
@@ -149,14 +168,11 @@ class slideinstance extends \mod_slides\slideinstance {
 
         $this->jsdata->response = $response;
 
-        // $data->uniqid = uniqid('ddmatching');
-
         if (!$completed) {
             $PAGE->requires->js_call_amd('slidetype_matching/ddmatching', 'init', [$data->uniqid, false, $response]);
         }
 
         return $data;
-
     }
 
     /**
@@ -173,12 +189,11 @@ class slideinstance extends \mod_slides\slideinstance {
 
         $keys = array_keys($list);
         shuffle($keys);
-        $random = array();
+        $random = [];
 
         foreach ($keys as $key) {
             $random[$key] = $list[$key];
         }
         return $random;
     }
-
 }
