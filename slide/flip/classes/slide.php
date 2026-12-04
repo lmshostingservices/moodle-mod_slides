@@ -17,49 +17,89 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_flip
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace slidetype_flip;
 
-
 use mod_slides\slideinstance as Mod_slidesSlideinstance;
 use stdClass;
 
+/**
+ * Slide class.
+ *
+ * @package    slidetype_flip
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_interface {
+    /** Shortname. */
     public const SHORTNAME = 'flip';
 
+    /** Listorder. */
     public const LISTORDER = 5;
 
+    /** Split content count. */
     protected const SPLIT_CONTENT_COUNT = 18;
 
+    /** Split maxinstance count. */
     protected const SPLIT_MAXINSTANCE_COUNT = 10;
 
+    /**
+     * Slide shortname.
+     *
+     * @return string
+     */
     public static function slide_shortname(): string {
         return self::SHORTNAME;
     }
 
+    /**
+     * Slide description.
+     *
+     * @return string
+     */
     public static function slide_description(): string {
         return get_string('slidedescription', 'slidetype_flip');
     }
 
+    /**
+     * Slide name.
+     *
+     * @return string
+     */
     public static function slide_name(): string {
         return get_string('pluginname', 'slidetype_flip');
     }
 
+    /**
+     * Slide icon.
+     *
+     * @return string
+     */
     public static function slide_icon(): string {
         global $OUTPUT;
 
         return $OUTPUT->image_icon('monologo', get_string('pluginname', 'slidetype_flip'), 'slidetype_flip', ['class' => 'icon']);
     }
 
-    public static function slide_fileareas_list() : array {
+    /**
+     * Slide fileareas list.
+     *
+     * @return array
+     */
+    public static function slide_fileareas_list(): array {
         return [];
     }
 
-    public static function backup_files() : array {
+    /**
+     * Backup files.
+     *
+     * @return array
+     */
+    public static function backup_files(): array {
 
         // Include file areas.
         $filearea = "flipcontent_";
@@ -69,13 +109,20 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
         foreach (range(1, 10) as $index) {
             $list[] = $filearea . $index;
             $list[] = $feedbackarea . $index;
-            $list[] = 'flip_listenaudio_'.$index;
+            $list[] = 'flip_listenaudio_' . $index;
             $list[] = $frontimagearea . $index;
         }
 
         return $list;
     }
 
+    /**
+     * Is user completed.
+     *
+     * @param int $userid
+     * @param int $instanceid
+     * @return bool
+     */
     public function is_user_completed(int $userid, int $instanceid): bool {
         return false;
     }
@@ -85,7 +132,7 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      *
      * @return bool
      */
-    protected function supports_custom_table() : bool {
+    protected function supports_custom_table(): bool {
         return true;
     }
 
@@ -94,7 +141,7 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      *
      * @return bool
      */
-    public function supports_autosplit() : bool {
+    public function supports_autosplit(): bool {
         return true;
     }
 
@@ -103,7 +150,7 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      *
      * @return string
      */
-    public function includes_custom_jsmodule() : string {
+    public function includes_custom_jsmodule(): string {
         return 'slidetype_flip/slide';
     }
 
@@ -117,7 +164,6 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
     protected function manage_custom_instance(&$data) {
         global $DB;
 
-
         $editor = slides_get_editor_options($this->context);
 
         $currentflips = !empty($data->id) ? $DB->get_records('slidetype_flip', ['slideinstanceid' => $data->id]) : [];
@@ -125,20 +171,31 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
 
         $updates = [];
         foreach ($data->content as $key => $content) {
-
-            // Fetch the tabrecord based on the tab's ID and instance ID
+            // Fetch the tabrecord based on the tab's ID and instance ID.
             $flipid = $content['id'] ?? null;
 
-             if (!empty($content['itemid'])) {
+            if (!empty($content['itemid'])) {
                 // Draft item.
                 $draftitemid = $content['itemid'];
                 // Save the draft area files.
                 $data->content[$key]['text'] = file_save_draft_area_files(
-                    $draftitemid, $this->context->id, 'mod_slides', 'flipcontent_' . $key, $data->slideinstanceid, $editor, $data->content[$key]['text'] ?? ''
+                    $draftitemid,
+                    $this->context->id,
+                    'mod_slides',
+                    'flipcontent_' . $key,
+                    $data->slideinstanceid,
+                    $editor,
+                    $data->content[$key]['text'] ?? ''
                 );
 
                 $data->feedback[$key]['text'] = file_save_draft_area_files(
-                    $draftitemid, $this->context->id, 'mod_slides', 'flipfeedback_' . $key, $data->slideinstanceid, $editor, $data->feedback[$key]['text'] ?? ''
+                    $draftitemid,
+                    $this->context->id,
+                    'mod_slides',
+                    'flipfeedback_' . $key,
+                    $data->slideinstanceid,
+                    $editor,
+                    $data->feedback[$key]['text'] ?? ''
                 );
 
                 // Save front image if provided.
@@ -150,9 +207,9 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
                         'flip_frontimage_' . $key,
                         $data->slideinstanceid,
                         [
-                            'subdirs' => 0,
-                            'maxfiles' => 1,
-                            'accepted_types' => ['image']
+                           'subdirs' => 0,
+                           'maxfiles' => 1,
+                           'accepted_types' => ['image'],
                         ]
                     );
                 }
@@ -173,11 +230,10 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
                 }
                 // Combine the contents to insert in single query.
             }
-
         }
 
         // Inser new flips.
-        if (isset($inserts)) { //
+        if (isset($inserts)) {
             $DB->insert_records('slidetype_flip', $inserts);
         }
 
@@ -191,55 +247,53 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
         if (!empty($currentflips)) {
             $diff = array_diff(array_keys($currentflips), array_column($updates, 'id'));
             $DB->delete_records_list('slidetype_flip', 'id', $diff);
-            // $DB->delete_records('slidetype_flip_contents', ['slideinstanceid' => $data->slideinstanceid]);
         }
 
         $transaction->allow_commit();
-
     }
 
     /**
      * Slide form
      *
-     * @param [type] $mform
-     * @param [type] $instance
+     * @param mixed $url
+     * @param mixed $customdata
      * @return void
      */
     public function slide_form($url, $customdata) {
-        $slideform =  new \slidetype_flip\slideform($url, $customdata);
+        $slideform = new \slidetype_flip\slideform($url, $customdata);
         return $slideform;
     }
 
 
-    public function export_for_template($output) : array {
+    /**
+     * Export for template.
+     *
+     * @param mixed $output
+     * @return array
+     */
+    public function export_for_template($output): array {
         return [];
     }
 
-    public function split_dynamic_content($data, $mform) : void {
+    /**
+     * Split dynamic content.
+     *
+     * @param mixed $data
+     * @param mixed $mform
+     * @return void
+     */
+    public function split_dynamic_content($data, $mform): void {
         $autohelper = new autohelper($this->context);
         $autohelper->update_module_files($data, $this, $mform);
-
-        // $this->update_slide($data);
-        // $mform->post_update_files_editors($formdata, $slidetypeobj);
-        // return $slide;
     }
 
     /**
      * Duplicate the custom table data.
      *
-     * @param object $formdata
+     * @param int $slideinstanceid
+     * @param int $newinstanceid
      * @return void
      */
-    public function update_duplicate_custom_tabledata(int $slideinstanceid, int $newinstanceid) : void {
-
+    public function update_duplicate_custom_tabledata(int $slideinstanceid, int $newinstanceid): void {
     }
-
-/*     public function get_custom_tabledata($slideinstanceid) {
-        global $DB;
-        $data = $DB->get_records('slidetype_flip', ['slideinstanceid' => $slideinstanceid]);
-        return $data;
-    } */
-
 }
-
-

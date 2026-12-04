@@ -16,9 +16,20 @@
 
 namespace slidetype_video;
 
+/**
+ * Slideform class.
+ *
+ * @package    slidetype_video
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideform extends \mod_slides\form\general_slide_form {
+    /** Video mute. */
     public const VIDEO_MUTE = 1;
 
+    /**
+     * Definition.
+     */
     public function definition() {
 
         // Callback to the parent is important. setup the context and other info.
@@ -31,21 +42,19 @@ class slideform extends \mod_slides\form\general_slide_form {
         $mform->addElement('header', 'slidesettings', get_string('pluginname', 'slidetype_video'));
         $mform->setExpanded('slidesettings');
 
-        // TODO: Add upload video option.
+        // Future improvement: Add upload video option.
 
         // Introcontent options.
-        // $options = slides_get_editor_options($this->context);
+        // $options = slides_get_editor_options($this->context);.
         $mform->addElement('text', 'additional[videourl]', get_string('videourl', 'mod_slides'), '');
         $mform->setType('additional[videourl]', PARAM_URL);
         $mform->addRule('additional[videourl]', null, 'required', null, 'client');
-
 
         $options = [
             0 => get_string('none', 'mod_slides'),
             self::VIDEO_MUTE => get_string('mute', 'mod_slides'),
         ];
         $mform->addElement('select', 'additional[mute]', get_string('videomute', 'mod_slides'), $options);
-
 
         $this->include_listen_options(1);
 
@@ -62,11 +71,11 @@ class slideform extends \mod_slides\form\general_slide_form {
      * @param int $durationcount Number of listen options need to include in the form.
      *
      * @return void
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
-    protected function include_listen_options(int $durationcount=1) {
+     * @package    slidetype_video
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
+    protected function include_listen_options(int $durationcount = 1) {
 
         $mform = $this->_form;
 
@@ -105,8 +114,5 @@ class slideform extends \mod_slides\form\general_slide_form {
             $fileoptions = slides_get_file_options(['audio']);
             $mform->addElement('filemanager', $audioname, get_string('listenaudio', 'slidetype_video', 1), null, $fileoptions);
         }
-
     }
-
-
 }

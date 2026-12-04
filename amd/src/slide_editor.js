@@ -1,6 +1,6 @@
 define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
     'core/fragment', 'core/templates', 'core/notification', 'core/loadingicon', 'core/sortable_list'],
-    function ($, Modal, ModalEvents, Str, Fragment, Templates, Notification, LoadingIcon, SortableList) {
+    function($, Modal, ModalEvents, Str, Fragment, Templates, Notification, LoadingIcon, SortableList) {
 
     /* global slides */
     var slidesData = typeof slides !== 'undefined' ? slides : {};
@@ -54,18 +54,18 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
 
                 var action = slideAction.getAttribute('data-action');
 
-                // var elementId = moduleElement.getAttribute('data-elementid');
+                // Var elementId = moduleElement.getAttribute('data-elementid');
                 var slide = slideItem.getAttribute('data-slideshortname');
                 var slideinstanceid = slideItem.getAttribute('data-slideinstanceid');
                 if (action === 'delete') {
                     e.preventDefault();
                     // Deleting requires confirmation.
-                    confirmDeleteElement(slide, function () {
+                    confirmDeleteElement(slide, function() {
                         deleteSlide(slideItem, slide, slideinstanceid, action);
                     });
                 }
 
-                /* if (action == 'moveup' || action == 'movedown') {
+                /* If (action == 'moveup' || action == 'movedown') {
                     moveElement(moduleElement, action);
                 } */
 
@@ -82,26 +82,27 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
         });
 
         // Initialize sortable list to handle active conditions moving (note JQuery dependency, see MDL-72293 for resolution).
-        console.log(SELECTORS.sortList);
+        window.console.log(SELECTORS.sortList);
 
+        // eslint-disable-next-line no-unused-vars
         var activeConditionsSortableList = new SortableList(SELECTORS.sortList, {
             isHorizontal: false,
             moveHandlerSelector: SELECTORS.moveHandlerSelector,
-            /*  handle: '.nctslides-slide-parent',
+            /*  Handle: '.nctslides-slide-parent',
              dragClass: 'nctslides-slide-parent-dragging',
              placeholder: 'nctslides-slide-parent-placeholder',
              onDrop: (event, ui) => {
-                 console.log('drop');
+                 window.console.log('drop');
              } */
         });
 
-        // activeConditionsSortableList.getElementName = element => Promise.resolve(element.data('conditionName'));
+        // ActiveConditionsSortableList.getElementName = element => Promise.resolve(element.data('conditionName'));
 
         // Events
         $(document).on(SortableList.EVENTS.DRAGEND, SELECTORS.root, (event, info) => {
             const orderedElements = [];
 
-            console.log(info);
+            window.console.log(info);
 
             Array.from(info.targetList.children()).forEach((item) => {
                 orderedElements.push(item.dataset.slideinstanceid);
@@ -123,6 +124,7 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
         var spinner = LoadingIcon.addIconToContainerWithPromise(spinnerParent);
 
         var promise = Fragment.loadFragment('mod_slides', 'update_slides_order', contextID, params);
+        // eslint-disable-next-line no-unused-vars
         promise.done((html, js) => {
             spinner.resolve();
         });
@@ -130,6 +132,7 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
     };
 
 
+    // eslint-disable-next-line no-unused-vars
     const updateChapterElements = (chapter) => {
         let contents = [];
         var items = chapter.querySelectorAll('li.element-item > div.element-item');
@@ -139,8 +142,10 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
         let params = {
             contents: contents.join(','),
             chapterid: chapter.dataset.id,
+            // eslint-disable-next-line no-undef
             cmid: Data.cm.id
         };
+        // eslint-disable-next-line no-undef
         var promise = Fragment.loadFragment('mod_slides', 'move_element', Data.contextid, params);
         promise.done((html, js) => {
             Templates.replaceNode('.slides-content', html, js);
@@ -186,16 +191,18 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
      * Performs an action on a element (moving, deleting, duplicating, hiding, etc.)
      *
      * @param {JQuery} moduleElement activity element we perform action on
-     * @param {Number} instanceId
+     * @param {String} slideshortname
+     * @param {Number} slideinstanceid
      * @param {String} action Action of the current clicked element.
      */
-    var deleteSlide = function (moduleElement, slideshortname, slideinstanceid, action) {
+    var deleteSlide = function(moduleElement, slideshortname, slideinstanceid, action) {
         var args = {
             cmid: cmID,
             action: action,
             slideshortname: slideshortname,
             slideinstanceid: slideinstanceid,
         };
+        // eslint-disable-next-line no-unused-vars
         Fragment.loadFragment('mod_slides', 'delete_slide', contextID, args).then((html) => {
             moduleElement.parentNode.remove();
             return;
@@ -208,9 +215,9 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
      * @param {String} slide
      * @param {Function} onconfirm function to execute on confirm
      */
-    var confirmDeleteElement = function (slide, onconfirm) {
+    var confirmDeleteElement = function(slide, onconfirm) {
         var slideTypename = 'slidetype_' + slide;
-        Str.get_string('pluginname', slideTypename).done(function () {
+        Str.get_string('pluginname', slideTypename).done(function() {
             var plugindata = {
                 slide: slide
             };
@@ -219,7 +226,7 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
                 {key: 'deletechecktype', component: 'mod_slides', param: plugindata},
                 {key: 'yes'},
                 {key: 'no'}
-            ]).done(function (s) {
+            ]).done(function(s) {
                     Notification.confirm(s[0], s[1], s[2], s[3], onconfirm);
                 }
             );
@@ -233,6 +240,7 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
      * @param {Boolean} chapter chapter id to insert element.
      * @returns {Object}
      */
+    // eslint-disable-next-line no-unused-vars
     const showAddSlideModal = (position = "bottom", chapter = 0) => {
 
         var params = {cmid: slidesData.cm.id};
@@ -243,9 +251,9 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
             body: Fragment.loadFragment('mod_slides', 'get_slides_list', contextID, params),
             large: false,
         }).then(modal => {
-            modal.getRoot().on(ModalEvents.bodyRendered, function () {
+            modal.getRoot().on(ModalEvents.bodyRendered, function() {
                 modal.getRoot().get(0).querySelectorAll(SELECTORS.slideItem).forEach((e) => {
-                    e.addEventListener('click', function (e) {
+                    e.addEventListener('click', function(e) {
                         if (e.target.closest(SELECTORS.slideItem)) {
                             var slideType = e.currentTarget.dataset.slidetype;
 
@@ -266,11 +274,11 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
     };
 
     return {
-        init: function (contextid, cmid) {
+        init: function(contextid, cmid) {
             return slideEditor(contextid, cmid);
         },
 
-        loadFontExample: function (demoSelectors) {
+        loadFontExample: function(demoSelectors) {
             var form = document.querySelector(SELECTORS.editForm.form);
             if (form === null) {
                 return false;
@@ -293,7 +301,7 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
                 document.head.append(style);
             };
 
-            /* var headingFontSelector = form.querySelector(SELECTORS.editForm.headingFont);
+            /* Var headingFontSelector = form.querySelector(SELECTORS.editForm.headingFont);
             if (headingFontSelector !== null) {
                 headingFontSelector.onchange = (e) => {
                     updateFamily(e.target, '.slides-heading-style');

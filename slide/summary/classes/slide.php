@@ -16,43 +16,88 @@
 
 namespace slidetype_summary;
 
-
 use mod_slides\slideinstance as Mod_slidesSlideinstance;
 use stdClass;
 
+/**
+ * Slide class.
+ *
+ * @package    slidetype_summary
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_interface {
+    /** Shortname. */
     public const SHORTNAME = 'summary';
 
+    /** Listorder. */
     public const LISTORDER = 7;
 
+    /** Split content count. */
     protected const SPLIT_CONTENT_COUNT = 8;
 
+    /** Split maxinstance count. */
     protected const SPLIT_MAXINSTANCE_COUNT = 1;
 
 
+    /**
+     * Slide shortname.
+     *
+     * @return string
+     */
     public static function slide_shortname(): string {
         return self::SHORTNAME;
     }
 
+    /**
+     * Slide description.
+     *
+     * @return string
+     */
     public static function slide_description(): string {
         return get_string('slidedescription', 'slidetype_summary');
     }
 
+    /**
+     * Slide name.
+     *
+     * @return string
+     */
     public static function slide_name(): string {
         return get_string('pluginname', 'slidetype_summary');
     }
 
+    /**
+     * Slide icon.
+     *
+     * @return string
+     */
     public static function slide_icon(): string {
         global $OUTPUT;
 
-        return $OUTPUT->image_icon('monologo', get_string('pluginname', 'slidetype_summary'), 'slidetype_summary', ['class' => 'icon']);
+        return $OUTPUT->image_icon(
+            'monologo',
+            get_string('pluginname', 'slidetype_summary'),
+            'slidetype_summary',
+            ['class' => 'icon'],
+        );
     }
 
-    public static function slide_fileareas_list() : array {
+    /**
+     * Slide fileareas list.
+     *
+     * @return array
+     */
+    public static function slide_fileareas_list(): array {
         return ['contentimage'];
     }
 
-    public static function backup_files() : array {
+    /**
+     * Backup files.
+     *
+     * @return array
+     */
+    public static function backup_files(): array {
 
         // Include file areas.
         $filearea = "summarycontent_";
@@ -60,12 +105,19 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
         $list[] = 'contentimage';
         foreach (range(1, 10) as $index) {
             $list[] = $filearea . $index;
-            $list[] = 'summary_listenaudio_'.$index;
+            $list[] = 'summary_listenaudio_' . $index;
         }
 
         return $list;
     }
 
+    /**
+     * Is user completed.
+     *
+     * @param int $userid
+     * @param int $instanceid
+     * @return bool
+     */
     public function is_user_completed(int $userid, int $instanceid): bool {
         return false;
     }
@@ -74,11 +126,11 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      * This slide doesn't supports the custom table.
      *
      * @return bool
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
-    protected function supports_custom_table() : bool {
+     * @package    slidetype_summary
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
+    protected function supports_custom_table(): bool {
         return true;
     }
 
@@ -87,7 +139,7 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      *
      * @return bool
      */
-    public function supports_autosplit() : bool {
+    public function supports_autosplit(): bool {
         return true;
     }
 
@@ -108,22 +160,11 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
 
         $transaction = $DB->start_delegated_transaction();
 
-        // for ($data-> = 1; $i <= slideinstance::COMPLETION_COUNT; $i++) {
-
         $updates = [];
 
         foreach ($data->content as $key => $content) {
-
-            // Fetch the tabrecord based on the tab's ID and instance ID
+            // Fetch the tabrecord based on the tab's ID and instance ID.
             $summaryid = $content['id'] ?? null;
-
-            /* if (!empty($content['itemid'])) {
-                // Draft item.
-                $draftitemid = $content['itemid'];
-                // Save the draft area files.
-                $data->content[$key]['text'] = file_save_draft_area_files(
-                    $draftitemid, $this->context->id, 'mod_slides', $filearea . $key, $data->slideinstanceid, $editor, $data->content[$key]['text']
-                ); */
 
                 // Contents to insert.
                 $newcontent = new stdClass();
@@ -131,21 +172,18 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
                 $newcontent->content = $data->content[$key]['text'];
                 $newcontent->contentformat = $data->content[$key]['format'] ?? FORMAT_HTML;
 
-                if ($summaryid) {
-                    $newcontent->id = $summaryid;
-                    $updates[] = $newcontent;
-                } else {
-                    $inserts[] = $newcontent;
-                }
+            if ($summaryid) {
+                $newcontent->id = $summaryid;
+                $updates[] = $newcontent;
+            } else {
+                $inserts[] = $newcontent;
+            }
                 // Combine the contents to insert in single query.
-            // }
-
+            // }.
         }
 
-        // print_obj($inserts);exit;
-
         // Inser new summarys.
-        if (isset($inserts)) { //
+        if (isset($inserts)) {
             $DB->insert_records('slidetype_summary', $inserts);
         }
 
@@ -167,21 +205,23 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
     /**
      * Slide form
      *
-     * @param [type] $mform
-     * @param [type] $instance
+     * @param mixed $url
+     * @param mixed $customdata
      * @return void
      */
     public function slide_form($url, $customdata) {
-        $slideform =  new \slidetype_summary\slideform($url, $customdata);
+        $slideform = new \slidetype_summary\slideform($url, $customdata);
         return $slideform;
     }
 
 
-    public function export_for_template($output) : array {
+    /**
+     * Export for template.
+     *
+     * @param mixed $output
+     * @return array
+     */
+    public function export_for_template($output): array {
         return [];
     }
-
-
 }
-
-

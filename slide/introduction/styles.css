@@ -15,7 +15,7 @@
 }
 .nct-slides-view-content .nctslides-content-wrapper .slides-list .carousel-item.active .slide-introduction {
     overflow: auto;
-    padding: 0px;
+    padding: 0;
 }
 .nct-slides-view-content .nctslides-content-wrapper .slides-list .carousel-item.active .slide-introduction-contents {
     height: 100%;
@@ -29,7 +29,7 @@
     transform: translateZ(0);
 }
 .nct-slides-view-content .nctslides-content-wrapper .slides-list .carousel-item.slide-introduction {
-    padding: 0px;
+    padding: 0;
 }
 .nct-slides-view-content .nctslides-content-wrapper .slides-list .carousel-item .slide-introduction .slide-listen-contents {
     margin: 10px 10px;

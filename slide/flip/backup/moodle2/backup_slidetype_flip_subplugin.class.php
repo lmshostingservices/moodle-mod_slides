@@ -17,7 +17,7 @@
 /**
  * This file contains the backup code for the slidetype_flip plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_flip
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -40,16 +40,16 @@ class backup_slidetype_flip_subplugin extends backup_subplugin {
         $subplugin = $this->get_subplugin_element();
         $flip = new backup_nested_element($this->get_recommended_name());
 
-        $subpluginflip = new backup_nested_element('slidetype_flip', array('id'), array(
+        $subpluginflip = new backup_nested_element('slidetype_flip', ['id'], [
             'slideinstanceid', 'content', 'contentformat', 'feedback', 'feedbackformat', 'timemodified',
-        ));
+        ]);
 
         // Connect XML elements into the tree.
         $subplugin->add_child($flip);
         $flip->add_child($subpluginflip);
 
         // Set source to populate the data.
-        // $subpluginflip->set_source_table('slidetype_flip', array('slidesid' => backup::VAR_PARENTID));
+        // $subpluginflip->set_source_table('slidetype_flip', array('slidesid' => backup::VAR_PARENTID));.
 
         $sql = 'SELECT co.* FROM {slides_slide} cc
         JOIN {slidetype_flip} co ON co.slideinstanceid=cc.id
@@ -58,17 +58,9 @@ class backup_slidetype_flip_subplugin extends backup_subplugin {
         $subpluginflip->set_source_sql($sql, ['slidesid' => backup::VAR_PARENTID]);
 
         // Include file areas.
-        /* $filearea = "flipcontent_";
-        $feedbackarea = "flipfeedback_";
-
-        foreach (range(1, 10) as $index) {
-            $subpluginflip->annotate_files('mod_slides', $filearea . $index, null);
-            $subpluginflip->annotate_files('mod_slides', $feedbackarea . $index, null);
-        } */
 
         mod_slides\helper::backup_include_files($subpluginflip, 'flip');
 
         return $subplugin;
     }
-
 }

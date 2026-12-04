@@ -31,7 +31,12 @@ use moodle_url;
  * Mod contnet designer slide_editor class.
  */
 class slide_editor extends widget {
-    protected function generate_slidelist_editorinfo() : array {
+    /**
+     * Generate slidelist editorinfo.
+     *
+     * @return array
+     */
+    protected function generate_slidelist_editorinfo(): array {
 
         // Get the list of slide instances added for this module slides instance.
         $slideslist = $this->get_list_of_slides();
@@ -43,11 +48,7 @@ class slide_editor extends widget {
 
         $slides = [];
 
-        // print_obj($slideslist);
-        // exit;
-
         foreach ($slideslist as $slideinstanceid => $slide) {
-
             // Form the slide class based on our convencien.
             $slideclass = helper::get_slideclass($slide->slidetype);
 
@@ -56,9 +57,6 @@ class slide_editor extends widget {
                 continue;
             }
 
-            // Create a slide instance.
-            // $slideinstance = $slideclass::instance($slide, $this->cm, $this->cmcontext);
-
             // Generates the basic data for editor.
             $slidedata = (object) [
                 'slideinstanceid' => $slideinstanceid,
@@ -66,23 +64,26 @@ class slide_editor extends widget {
                 'info' => $slideclass::info(),
                 'data' => $slide,
                 'editurl' => new moodle_url('/mod/slides/slide.php', [
-                    'id' => $slideinstanceid, 'sesskey' => sesskey(), 'cmid' => $this->cm->id
+                    'id' => $slideinstanceid, 'sesskey' => sesskey(), 'cmid' => $this->cm->id,
                 ]),
                 'duplicateurl' => new moodle_url('/mod/slides/slide.php', [
-                    'id' => $slideinstanceid, 'sesskey' => sesskey(), 'cmid' => $this->cm->id, 'action' => 'duplicate'
+                    'id' => $slideinstanceid, 'sesskey' => sesskey(), 'cmid' => $this->cm->id, 'action' => 'duplicate',
                 ]),
             ];
 
             $slides[] = $slidedata; // Store the slide instance data.
         }
 
-        // print_obj($slides);
-// exit;
-
         return $slides;
     }
 
-    public function export_for_template($render) : array {
+    /**
+     * Export for template.
+     *
+     * @param mixed $render
+     * @return array
+     */
+    public function export_for_template($render): array {
         global $PAGE;
 
         $slides = $this->generate_slidelist_editorinfo();
@@ -92,7 +93,7 @@ class slide_editor extends widget {
             'cmid' => $this->cm->id,
         ];
 
-        // print_object($slidesdata);exit;
+        // Print_object($slidesdata);exit;
         // Initiate the js for handle the add slide, edit and delete slide on the editor page.
         $this->init_data_forjs(); // Data of the current module instance for JS.
         $PAGE->requires->js_call_amd('mod_slides/slide_editor', 'init', [$this->cmcontext->id, $this->cm->id]);
@@ -109,10 +110,10 @@ class slide_editor extends widget {
         $data = [
             'cmid' => $this->cm->id,
             'contextid' => \context_module::instance($this->cm->id)->id,
-            'slidesid' => $this->cm->instance
+            'slidesid' => $this->cm->instance,
         ];
         return html_writer::empty_tag('input', [
-            'type' => 'hidden', 'name' => 'slides_cm_details', 'value' => json_encode($data)
+            'type' => 'hidden', 'name' => 'slides_cm_details', 'value' => json_encode($data),
         ]);
     }
 
@@ -150,7 +151,7 @@ class slide_editor extends widget {
      * @return slide_editor Mod_contentdeisnger/slide_editor class instance.
      */
     public static function get_slide_editor($cmid) {
-        list($course, $cm) = get_course_and_cm_from_cmid($cmid);
+        [$course, $cm] = get_course_and_cm_from_cmid($cmid);
         return new self($cm, $course);
     }
 
@@ -174,7 +175,8 @@ class slide_editor extends widget {
             $description = html_writer::span($info->description, 'slide-description');
             $name = html_writer::span($info->name, 'slide-name');
 
-            $li[] = html_writer::tag('li',
+            $li[] = html_writer::tag(
+                'li',
                 $info->icon . $name . $description,
                 ['data-slide' => $info->shortname, 'class' => 'slide-item']
             );
@@ -195,7 +197,13 @@ class slide_editor extends widget {
     }
 
 
-    public static function get_slides_areafiles($cmid=0) {
+    /**
+     * Get slides areafiles.
+     *
+     * @param int $cmid
+     * @return mixed
+     */
+    public static function get_slides_areafiles($cmid = 0) {
         $plugins = self::get_slides();
 
         $files = [];
@@ -218,11 +226,6 @@ class slide_editor extends widget {
     public function get_option($instanceid, $slideid) {
         global $DB;
         $record = $DB->get_record('slides_options', ['instance' => $instanceid, 'slide' => $slideid]);
-        /* if (!empty($record)) {
-            $slide = self::get_slide($record->slide, $this->cm->id);
-
-        } */
         return $record;
     }
-
 }

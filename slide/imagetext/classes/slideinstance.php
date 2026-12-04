@@ -20,17 +20,26 @@ use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    slidetype_imagetext
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 3;
 
     /**
      * Display the content image in left side.
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    slidetype_imagetext
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public const IMAGELEFT = 1;
 
     /**
@@ -38,11 +47,13 @@ class slideinstance extends \mod_slides\slideinstance {
      */
     public const IMAGERIGHT = 0;
 
-   /*  public static function instance(int $instanceid): self  {
-        return new self($instanceid);
-    } */
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
         if (empty($this->slidedata->contents)) {
             $this->get_data_for_form();
         }
@@ -82,17 +93,6 @@ class slideinstance extends \mod_slides\slideinstance {
         return $contents;
     }
 
-/*     protected function generate_styles($uniqueid) {
-
-        $style = parent::generate_styles($uniqueid);
-        $contentimageheight = $this->slidedata->additional['contentimageheight'];
-
-        if ($contentimageheight) {
-            $style .= '.slide-imagetext#'.$uniqueid.' .slides-imagesection{height:'.$contentimageheight.'px;}';
-        }
-
-        return $style;
-    } */
 
     /**
      * Export the data for template.
@@ -110,7 +110,7 @@ class slideinstance extends \mod_slides\slideinstance {
         $contentimageheight = $this->slidedata->additional['contentimageheight'] ?? '';
         $data->contentimageheight = $contentimageheight ? $contentimageheight . 'px' : 'auto';
 
-        list($viewedindex, $completed) = $this->has_view_option();
+        [$viewedindex, $completed] = $this->has_view_option();
 
         $contents = array_values($this->slidedata->contents);
         $contents = array_filter($contents, fn($value) => $value->content);
@@ -126,23 +126,26 @@ class slideinstance extends \mod_slides\slideinstance {
         $notavailable = false;
 
         if (!empty($contents)) {
-
             foreach ($contents as $key => $content) {
-            // array_walk($contents, function ($content, $key, $viewedindex) {
                 $index = $key + 1;
                 $viewed = $viewedindex >= $index || $completed;
 
                 $text = file_rewrite_pluginfile_urls(
-                    $content->content, 'pluginfile.php', $this->context->id, 'mod_slides', 'imagetextcontent_' . $index, $content->slideinstanceid);
+                    $content->content,
+                    'pluginfile.php',
+                    $this->context->id,
+                    'mod_slides',
+                    'imagetextcontent_' . $index,
+                    $content->slideinstanceid
+                );
 
-                // TODO: File rewrite url.
+                // Future improvement: File rewrite url.
                 $item = (object) [
                     'contentitemindex' => $index,
                     'content' => $text,
                     'viewed' => $viewed, // Viewed status of this slide.
                     'currentitem' => true,
                     'notavailable' => $notavailable,
-                    // 'completed' => $completed ? true : false,
                 ];
 
                 // Inlcudes the listen options related data for the item.
@@ -169,7 +172,5 @@ class slideinstance extends \mod_slides\slideinstance {
             $data->fullimage = true;
         }
         return $data;
-
     }
-
 }

@@ -17,7 +17,7 @@
 /**
  * This file contains the backup code for the slidetype_imagetext plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_imagetext
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -40,9 +40,9 @@ class backup_slidetype_imagetext_subplugin extends backup_subplugin {
         $subplugin = $this->get_subplugin_element();
         $imagetext = new backup_nested_element($this->get_recommended_name());
 
-        $subpluginimagetext = new backup_nested_element('slidetype_imagetext', array('id'), array(
+        $subpluginimagetext = new backup_nested_element('slidetype_imagetext', ['id'], [
             'slideinstanceid', 'content', 'contentformat', 'timemodified',
-        ));
+        ]);
 
         // Connect XML elements into the tree.
         $subplugin->add_child($imagetext);
@@ -56,7 +56,6 @@ class backup_slidetype_imagetext_subplugin extends backup_subplugin {
 
         $subpluginimagetext->set_source_sql($sql, ['slidesid' => backup::VAR_PARENTID]);
 
-
         // Include file areas.
         $filearea = "imagetextcontent_";
 
@@ -66,5 +65,4 @@ class backup_slidetype_imagetext_subplugin extends backup_subplugin {
 
         return $subplugin;
     }
-
 }

@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-require_once($CFG->dirroot.'/course/moodleform_mod.php');
-require_once($CFG->dirroot.'/mod/slides/lib.php');
+require_once($CFG->dirroot . '/course/moodleform_mod.php');
+require_once($CFG->dirroot . '/mod/slides/lib.php');
 
 /**
  * NCT slides module form.
@@ -42,7 +42,7 @@ class mod_slides_mod_form extends moodleform_mod {
 
         $mform->addElement('header', 'general', get_string('general', 'form'));
 
-        $mform->addElement('text', 'name', get_string('name'), array('size' => '48'));
+        $mform->addElement('text', 'name', get_string('name'), ['size' => '48']);
         if (!empty($CFG->formatstringstriptags)) {
             $mform->setType('name', PARAM_TEXT);
         } else {
@@ -53,7 +53,7 @@ class mod_slides_mod_form extends moodleform_mod {
 
         $this->standard_intro_elements();
 
-        $mform->addElement('text', 'containerheight', get_string('containerheight', 'mod_slides'), array('size' => '48'));
+        $mform->addElement('text', 'containerheight', get_string('containerheight', 'mod_slides'), ['size' => '48']);
         $mform->addRule('containerheight', null, 'numeric', null, 'client');
 
         $mform->addHelpButton('containerheight', 'containerheight', 'mod_slides');
@@ -95,10 +95,15 @@ class mod_slides_mod_form extends moodleform_mod {
         return (!empty($data['completionendreach' . $this->completion_suffix()]));
     }
 
+    /**
+     * Data postprocessing.
+     *
+     * @param mixed $data
+     */
     public function data_postprocessing($data) {
         global $PAGE;
 
-        // Custom completion
+        // Custom completion.
         $sufix = $this->completion_suffix();
         $data->{"completionendreach"} = isset($data->{"completionendreach$sufix"}) ? 1 : 0;
     }
@@ -111,7 +116,7 @@ class mod_slides_mod_form extends moodleform_mod {
      * @return void
      **/
     public function data_preprocessing(&$defaultvalues) {
-         // Custom completion
+         // Custom completion.
         if (isset($defaultvalues['completionendreach'])) {
             $sufix = $this->completion_suffix();
             $defaultvalues["completionendreach$sufix"] = $defaultvalues['completionendreach'];

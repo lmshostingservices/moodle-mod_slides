@@ -26,7 +26,9 @@ declare(strict_types=1);
 
 namespace mod_slides\completion;
 
-require_once($CFG->dirroot.'/lib/completionlib.php');
+defined('MOODLE_INTERNAL') || die();
+
+require_once($CFG->dirroot . '/lib/completionlib.php');
 
 use completion_info;
 use core_completion\activity_custom_completion;
@@ -47,10 +49,11 @@ class custom_completion extends activity_custom_completion {
         $this->validate_rule($rule);
 
         switch ($rule) {
-
             case 'completionendreach':
-                $status = $DB->record_exists('slides_completion',
-                    ['slidesid' => $this->cm->instance, 'userid' => $this->userid, 'completion' => 1]);
+                $status = $DB->record_exists(
+                    'slides_completion',
+                    ['slidesid' => $this->cm->instance, 'userid' => $this->userid, 'completion' => 1]
+                );
                 break;
             default:
                 $status = false;
@@ -67,7 +70,7 @@ class custom_completion extends activity_custom_completion {
      */
     public static function get_defined_custom_rules(): array {
         return [
-            'completionendreach'
+            'completionendreach',
         ];
     }
 
@@ -98,7 +101,7 @@ class custom_completion extends activity_custom_completion {
     /**
      * Nct slides completion.
      *
-     * @param object $ncttabs
+     * @param mixed $slideinstance
      * @param object $course
      * @param cm_info $cm
      *
@@ -108,8 +111,13 @@ class custom_completion extends activity_custom_completion {
         global $USER, $DB;
 
         // Completion.
-        if ($completion = $DB->get_field('slides_completion', 'completion', ['slidesid' => $slideinstance->slidesid, 'userid' => $USER->id])) {
-
+        if (
+            $completion = $DB->get_field(
+                'slides_completion',
+                'completion',
+                ['slidesid' => $slideinstance->slidesid, 'userid' => $USER->id],
+            )
+        ) {
             // Update completion state.
             $completion = new completion_info($course);
 
@@ -117,6 +125,5 @@ class custom_completion extends activity_custom_completion {
                 $completion->update_state($cm, COMPLETION_COMPLETE);
             }
         }
-
     }
 }

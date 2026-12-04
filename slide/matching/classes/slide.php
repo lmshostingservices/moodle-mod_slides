@@ -16,53 +16,105 @@
 
 namespace slidetype_matching;
 
-
 use mod_slides\slideinstance as Mod_slidesSlideinstance;
 use stdClass;
 
+/**
+ * Slide class.
+ *
+ * @package    slidetype_matching
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_interface {
+    /** Shortname. */
     public const SHORTNAME = 'matching';
 
+    /** Listorder. */
     public const LISTORDER = 4;
 
+    /** Split content count. */
     protected const SPLIT_CONTENT_COUNT = 16;
 
+    /** Split maxinstance count. */
     protected const SPLIT_MAXINSTANCE_COUNT = 1;
 
+    /**
+     * Slide shortname.
+     *
+     * @return string
+     */
     public static function slide_shortname(): string {
         return self::SHORTNAME;
     }
 
+    /**
+     * Slide description.
+     *
+     * @return string
+     */
     public static function slide_description(): string {
         return get_string('slidedescription', 'slidetype_matching');
     }
 
+    /**
+     * Slide name.
+     *
+     * @return string
+     */
     public static function slide_name(): string {
         return get_string('pluginname', 'slidetype_matching');
     }
 
+    /**
+     * Slide icon.
+     *
+     * @return string
+     */
     public static function slide_icon(): string {
         global $OUTPUT;
 
-        return $OUTPUT->image_icon('monologo', get_string('pluginname', 'slidetype_matching'), 'slidetype_matching', ['class' => 'icon']);
+        return $OUTPUT->image_icon(
+            'monologo',
+            get_string('pluginname', 'slidetype_matching'),
+            'slidetype_matching',
+            ['class' => 'icon'],
+        );
     }
 
-    public static function slide_fileareas_list() : array {
+    /**
+     * Slide fileareas list.
+     *
+     * @return array
+     */
+    public static function slide_fileareas_list(): array {
         return [];
     }
 
-    public static function backup_files() : array {
+    /**
+     * Backup files.
+     *
+     * @return array
+     */
+    public static function backup_files(): array {
         // Include file areas.
         $filearea = "matchingcontent_";
 
         foreach (range(1, 10) as $index) {
             $list[] = $filearea . $index;
-            $list[] = 'matching_listenaudio_'.$index;
+            $list[] = 'matching_listenaudio_' . $index;
         }
 
         return $list;
     }
 
+    /**
+     * Is user completed.
+     *
+     * @param int $userid
+     * @param int $instanceid
+     * @return bool
+     */
     public function is_user_completed(int $userid, int $instanceid): bool {
         return false;
     }
@@ -71,15 +123,20 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      * This slide doesn't supports the custom table.
      *
      * @return bool
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
-    protected function supports_custom_table() : bool {
+     * @package    slidetype_matching
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
+    protected function supports_custom_table(): bool {
         return true;
     }
 
-    public function supports_listenoptions() : bool {
+    /**
+     * Supports listenoptions.
+     *
+     * @return bool
+     */
+    public function supports_listenoptions(): bool {
         return false;
     }
 
@@ -88,7 +145,7 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      *
      * @return string
      */
-    public function includes_custom_jsmodule() : string {
+    public function includes_custom_jsmodule(): string {
         return 'slidetype_matching/slide';
     }
 
@@ -97,11 +154,16 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      *
      * @return bool
      */
-    public function supports_autosplit() : bool {
+    public function supports_autosplit(): bool {
         return true;
     }
 
-    public function supports_autoresize() : bool {
+    /**
+     * Supports autoresize.
+     *
+     * @return bool
+     */
+    public function supports_autoresize(): bool {
         return false;
     }
 
@@ -122,21 +184,24 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
 
         $transaction = $DB->start_delegated_transaction();
 
-        // for ($data-> = 1; $i <= slideinstance::COMPLETION_COUNT; $i++) {
-
         $updates = [];
 
         foreach ($data->content as $key => $content) {
-
-            // Fetch the tabrecord based on the tab's ID and instance ID
+            // Fetch the tabrecord based on the tab's ID and instance ID.
             $matchingid = $content['id'] ?? null;
 
-             if (!empty($content['itemid'])) {
+            if (!empty($content['itemid'])) {
                 // Draft item.
                 $draftitemid = $content['itemid'];
                 // Save the draft area files.
                 $data->content[$key]['text'] = file_save_draft_area_files(
-                    $draftitemid, $this->context->id, 'mod_slides', $filearea . $key, $data->slideinstanceid, $editor, $data->content[$key]['text']
+                    $draftitemid,
+                    $this->context->id,
+                    'mod_slides',
+                    $filearea . $key,
+                    $data->slideinstanceid,
+                    $editor,
+                    $data->content[$key]['text']
                 );
                 // Contents to insert.
                 $newcontent = new stdClass();
@@ -153,13 +218,10 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
                 }
                 // Combine the contents to insert in single query.
             }
-
         }
 
         // Inser new matchings.
-        if (isset($inserts)) { //
-            /* print_obj($inserts);
-            exit; */
+        if (isset($inserts)) {
             $DB->insert_records('slidetype_matching', $inserts);
         }
 
@@ -176,32 +238,41 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
         }
 
         $transaction->allow_commit();
-
     }
 
     /**
      * Slide form
      *
-     * @param [type] $mform
-     * @param [type] $instance
+     * @param mixed $url
+     * @param mixed $customdata
      * @return void
      */
     public function slide_form($url, $customdata) {
-        $slideform =  new \slidetype_matching\slideform($url, $customdata);
+        $slideform = new \slidetype_matching\slideform($url, $customdata);
         return $slideform;
     }
 
 
-    public function export_for_template($output) : array {
+    /**
+     * Export for template.
+     *
+     * @param mixed $output
+     * @return array
+     */
+    public function export_for_template($output): array {
         return [];
     }
 
 
-    public function split_dynamic_content($data, $mform) : void {
+    /**
+     * Split dynamic content.
+     *
+     * @param mixed $data
+     * @param mixed $mform
+     * @return void
+     */
+    public function split_dynamic_content($data, $mform): void {
         $autohelper = new autohelper($this->context);
         $autohelper->update_module_files($data, $this, $mform);
     }
-
 }
-
-

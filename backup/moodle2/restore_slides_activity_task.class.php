@@ -49,9 +49,8 @@ class restore_slides_activity_task extends restore_activity_task {
      * processed by the link decoder
      */
     public static function define_decode_contents() {
-        $contents = array();
-        $contents[] = new restore_decode_content('slides', array('intro'), 'slides');
-        // $contents[] = new \restore_decode_content('element_richtext', array('content'), 'richtext_instanceid');
+        $contents = [];
+        $contents[] = new restore_decode_content('slides', ['intro'], 'slides');
         return $contents;
     }
 
@@ -60,6 +59,6 @@ class restore_slides_activity_task extends restore_activity_task {
      * to the activity to be executed by the link decoder
      */
     public static function define_decode_rules() {
-        return array();
+        return [];
     }
 }

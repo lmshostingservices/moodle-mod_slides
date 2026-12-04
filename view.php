@@ -24,7 +24,7 @@
 
 require_once('../../config.php');
 require_login();
-require_once(__DIR__.'/lib.php');
+require_once(__DIR__ . '/lib.php');
 
 $id = required_param('id', PARAM_INT);    // Course Module ID.
 
@@ -33,15 +33,15 @@ if (!$cm = get_coursemodule_from_id('slides', $id)) {
     throw new moodle_exception('invalidcoursemodule', 'slides');
 }
 
-$PAGE->set_url('/mod/slides/view.php', array('id' => $cm->id));
+$PAGE->set_url('/mod/slides/view.php', ['id' => $cm->id]);
 
-if (!$course = $DB->get_record('course', array('id' => $cm->course))) {
+if (!$course = $DB->get_record('course', ['id' => $cm->course])) {
     // Thorw error if the given moulde coure is exists.
     throw new moodle_exception('invalidcourse', 'core');
 }
 require_course_login($course, false, $cm);
 
-if (!$data = $DB->get_record('slides', array('id' => $cm->instance))) {
+if (!$data = $DB->get_record('slides', ['id' => $cm->instance])) {
     throw new moodle_exception('moduleinstancemissing', 'slides');
 }
 
@@ -50,7 +50,7 @@ $context = context_module::instance($cm->id);
 require_capability('mod/slides:view', $context);
 
 
-$PAGE->set_title($course->shortname.': '.$data->name);
+$PAGE->set_title($course->shortname . ': ' . $data->name);
 $PAGE->set_heading($course->fullname);
 $PAGE->set_activity_record($data);
 $PAGE->add_body_class('limitedwidth');
@@ -67,7 +67,6 @@ echo $OUTPUT->header();
 
 $render = $PAGE->get_renderer('core');
 
-// mod_slides\helper::get_next_slide(13);
 
 // Render the page view of the slides.
 $slideswidget = new mod_slides\widget($cm, $course);

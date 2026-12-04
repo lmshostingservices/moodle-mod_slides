@@ -17,14 +17,27 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_matching
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace slidetype_matching;
 
+/**
+ * Autohelper class.
+ *
+ * @package    slidetype_matching
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class autohelper extends \mod_slides\autohelper {
+    /**
+     * Init content split.
+     *
+     * @param mixed $data
+     * @return mixed
+     */
     protected function init_content_split(&$data) {
 
         $contents = self::split_content($data->dynamiccontent);
@@ -37,7 +50,6 @@ class autohelper extends \mod_slides\autohelper {
         $instancecount = 0;
 
         for ($i = 0; $i <= count($contents); $i++) {
-
             if ($instancecount > $maxslide) {
                 break;
             }
@@ -49,12 +61,11 @@ class autohelper extends \mod_slides\autohelper {
                 }
 
                 $slide[$instancecount] = ['title' => [
-                    'text' => $contents[$i]['text'], 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid()]
+                    'text' => $contents[$i]['text'], 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid()],
                 ];
-
             } else if (isset($contents[$i]['text'])) {
-
-                // Once the max content is reached for the instance, stop adding to current instance. Store as new instance without title.
+                // Once the max content is reached for the instance, stop adding to current instance. Store as new
+                // instance without title.
                 if (!empty($slide[$instancecount]['contents']) && count($slide[$instancecount]['contents']) >= $contentcount) {
                     $instancecount++;
                     if ($instancecount > $maxslide) {
@@ -63,17 +74,16 @@ class autohelper extends \mod_slides\autohelper {
                 }
 
                 $slide[$instancecount]['contents'][] = [
-                    'text' => $contents[$i]['text'] ?? '', 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid()
+                    'text' => $contents[$i]['text'] ?? '', 'format' => FORMAT_HTML, 'itemid' => file_get_unused_draft_itemid(),
                 ];
             }
         }
 
         $slideinstanceid = $data->slideinstanceid ?? 0; // Confirm this request is for new instance.
-        // $data->dynamiccontentformat = $data->dynamiccontent['format'];
+        // $data->dynamiccontentformat = $data->dynamiccontent['format'];.
         $data->slidelist = []; // Store all the created contents for audio split.
 
         foreach ($slide as $key => $split) {
-
             if (empty($split['title']) && empty($split['contents'])) {
                 continue;
             }
@@ -84,11 +94,14 @@ class autohelper extends \mod_slides\autohelper {
             $content = array_combine(range(1, count($split['contents'])), array_values($split['contents']));
             $data->dynamiccontent = $data->title . implode("\n", array_column($content, 'text'));
 
-            $contents = array_filter($content, fn($i) => $i % 2 != 0 , ARRAY_FILTER_USE_KEY);
+            $contents = array_filter($content, fn($i) => $i % 2 != 0, ARRAY_FILTER_USE_KEY);
             $answer = array_filter($content, fn($i) => $i % 2 == 0, ARRAY_FILTER_USE_KEY);
 
             $data->content = !empty($contents) ? array_combine(range(1, count($contents)), array_values($contents)) : [];
-            $data->answer = !empty($answer) ? array_combine(range(1, count($answer)), array_map('strip_tags', array_column($answer, 'text'))) : [];
+            $data->answer = !empty($answer) ? array_combine(
+                range(1, count($answer)),
+                array_map('strip_tags', array_column($answer, 'text')),
+            ) : [];
 
             $data->additional = is_string($data->additional) ? json_decode($data->additional, true) : $data->additional;
             $data->additional['matchingcount'] = count($data->content);
@@ -106,6 +119,5 @@ class autohelper extends \mod_slides\autohelper {
 
         $data->submitbutton = 1;
         $data->return = 0;
-
     }
 }

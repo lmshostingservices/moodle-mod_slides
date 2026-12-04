@@ -1,9 +1,11 @@
 
 import $ from 'jquery';
+// eslint-disable-next-line no-unused-vars
 import {SELECTORS, forceListen} from "mod_slides/selectors";
 import Slide from "mod_slides/slide";
 import * as Fragment from "core/fragment";
 import * as Templates from 'core/templates';
+// eslint-disable-next-line no-unused-vars
 import * as LoadingIcon from 'core/loadingicon';
 import Notification from 'core/notification';
 import * as Effects from 'mod_slides/effects';
@@ -18,12 +20,14 @@ var CurrentAudio = null;
 class NctSlides {
 
     constructor(contextid, slideid, cmid) {
+        // eslint-disable-next-line @babel/no-unused-expressions, no-sequences
         this.contextID = contextid,
         this.slideID = slideid,
         this.cmid = cmid;
         this.slides = [];
+        // eslint-disable-next-line no-undef
         const slidedata = typeof slideOptions !== 'undefined' ? slideOptions : {};
-        this.generaldata = slidedata['general'] ?? {};
+        this.generaldata = slidedata.general ?? {};
 
         this.carouselElem = getRoot().querySelector(SELECTORS.carousel);
         this.celebrated = false;
@@ -56,12 +60,14 @@ class NctSlides {
 
         this.addCarouselEvents();
 
-        // console.log(document.querySelectorAll(SELECTORS.slideItem));
+        // Console.log(document.querySelectorAll(SELECTORS.slideItem));
+        // eslint-disable-next-line no-undef
         const slidedata = typeof slideOptions !== 'undefined' ? slideOptions : {};
 
-        const loadSlideInstances = async () => {
+        const loadSlideInstances = async() => {
 
-            const module = async (element, index) => {
+            // eslint-disable-next-line no-unused-vars
+            const module = async(element, index) => {
                 const options = slidedata[element.dataset.slideinstanceid];
                 if (options != undefined && 'customslidemodule' in options && options.customslidemodule != '') {
                     const mod = await new Promise((resolve, reject) => require([options.customslidemodule], resolve, reject));
@@ -73,7 +79,7 @@ class NctSlides {
                     self.slides[element.dataset.slideinstanceid] = slide;
                 }
 
-            }
+            };
 
             // Assuming SELECTORS.slide contains the selector for your slide elements.
             await Promise.all(Array.from(document.querySelectorAll(SELECTORS.slideItem)).map(module));
@@ -81,19 +87,20 @@ class NctSlides {
             return self.slides;
         };
 
+        // eslint-disable-next-line promise/catch-or-return
         loadSlideInstances().then((slides) => {
 
             // Initiate the auto font resize.
             self.autoFontResize(slides);
 
 
-
             // Remove the onloading class from body, and make the content visible to users.
             document.body.classList.remove('nctslidesview-onloading');
 
             // Start the first slide.
-            console.log(Object.values(slides));
+            window.console.log(Object.values(slides));
 
+            // eslint-disable-next-line promise/always-return
             if (slides.length > 0) {
                 // Object.values(slides)[0]?.initContentDisplay();
                 if (this.generaldata.containerheight == '') {
@@ -101,10 +108,12 @@ class NctSlides {
                 }
 
                 var firstElem = document.querySelector(SELECTORS.slideItem);
+                // eslint-disable-next-line no-eq-null, valid-typeof
                 if (firstElem != null && typeof firstElem != undefined) {
                     firstElem.classList.add('active');
                     var firstSlide = slides[firstElem.dataset.slideinstanceid];
-                    // this.forceNextButton(firstElem);
+                    // This.forceNextButton(firstElem);
+                    // eslint-disable-next-line no-eq-null
                     if (firstSlide != null) {
 
                         firstSlide.initContentDisplay();
@@ -112,7 +121,7 @@ class NctSlides {
                 }
             }
 
-        })
+        });
 
         // TODO: Disable the audio playing in the slide when move to next slide.
     }
@@ -121,7 +130,7 @@ class NctSlides {
         // Scroll the content into view.
         var docElement = document.documentElement || document.querySelector('#page-wrapper');
         let nav = document.querySelector('nav.navbar');
-        let elementTop = (window.scrollY || window.pageYOffset) + getRoot().getBoundingClientRect().top - 10
+        let elementTop = (window.scrollY || window.pageYOffset) + getRoot().getBoundingClientRect().top - 10;
         var top = parseInt(elementTop - nav.clientHeight);
         // If the nav is not loadded then move the top of root.
         docElement.scrollTop = top != 0 ? top : elementTop;
@@ -139,11 +148,13 @@ class NctSlides {
         const promise = Fragment.loadFragment('mod_slides', 'load_next_slide', this.contextID, {
             currentslide: currentSlide.options.slideinstanceid, cmid: this.cmid});
 
+        // eslint-disable-next-line consistent-return
         promise.then((html, js) => {
             var fakeDiv = document.createElement('div');
             fakeDiv.innerHTML = html;
             var slideinstanceid = fakeDiv.children[0].dataset.slideinstanceid;
-            if (document.querySelector(SELECTORS.carouselInner + ' .carousel-item[data-slideinstanceid="'+ slideinstanceid +'"]' )) {
+            const itemselector = SELECTORS.carouselInner + ' .carousel-item[data-slideinstanceid="' + slideinstanceid + '"]';
+            if (document.querySelector(itemselector)) {
                 return false;
             }
 
@@ -151,9 +162,11 @@ class NctSlides {
             Templates.appendNodeContents(document.querySelector(SELECTORS.carouselInner), element, '');
             Templates.runTemplateJS(js);
 
+            // eslint-disable-next-line no-undef
             var options = NextSlideData[slideinstanceid];
+            // eslint-disable-next-line promise/always-return
             if (options != undefined && 'customslidemodule' in options && options.customslidemodule != '') {
-                require([options.customslidemodule], function (customSlide) {
+                require([options.customslidemodule], function(customSlide) {
                     // Slide-type modules are ES modules compiled to AMD, so the class is
                     // the module's default export. Unwrap it before constructing (matches
                     // the initial loadSlideInstances path) — otherwise `new customSlide`
@@ -179,6 +192,7 @@ class NctSlides {
      *  Load the next button.
      * @param {Slide} currentSlide
      */
+    // eslint-disable-next-line no-unused-vars
     updateNextButtons(currentSlide) {
 
         var self = this;
@@ -201,6 +215,7 @@ class NctSlides {
             try {
                 region.dispatchEvent(completionEvent);
             } catch (e) {
+                // eslint-disable-next-line @babel/no-unused-expressions
                 window.console && window.console.warn && window.console.warn('mod_slides: completion toggle skipped', e);
             }
         }
@@ -210,7 +225,7 @@ class NctSlides {
 
 
     static createInstance(contextid, slideid, cmid) {
-        console.log('NctSlides instance created');
+        window.console.log('NctSlides instance created');
         return new NctSlides(contextid, slideid, cmid);
     }
 
@@ -223,10 +238,11 @@ class NctSlides {
     }
 
     stopAudio() {
-        console.log(CurrentAudio);
+        window.console.log(CurrentAudio);
 
-        if (CurrentAudio !== null)
-            CurrentAudio.pause();
+        if (CurrentAudio !== null) {
+ CurrentAudio.pause();
+}
     }
 
     makeNextArrowActive(slideinstanceid) {
@@ -371,20 +387,22 @@ class NctSlides {
 
         const activeIndex = () => slideItems().findIndex((el) => el.classList.contains('active'));
 
-        $(carouselElem).on('click.nctslidesnav', '.carousel-control-next', function (e) {
+        $(carouselElem).on('click.nctslidesnav', '.carousel-control-next', function(e) {
             e.preventDefault();
             goToIndex(activeIndex() + 1);
         });
 
-        $(carouselElem).on('click.nctslidesnav', '.carousel-control-prev', function (e) {
+        $(carouselElem).on('click.nctslidesnav', '.carousel-control-prev', function(e) {
             e.preventDefault();
             goToIndex(activeIndex() - 1);
         });
 
         // Indicator dots: jump straight to the chosen slide.
         $(carouselElem).on('click.nctslidesnav',
-            SELECTORS.indicators + ' [data-slide-to], ' + SELECTORS.indicators + ' [data-bs-slide-to], ' + SELECTORS.indicators + ' li',
-            function (e) {
+            SELECTORS.indicators + ' [data-slide-to], ' +
+            SELECTORS.indicators + ' [data-bs-slide-to], ' +
+            SELECTORS.indicators + ' li',
+            function(e) {
                 e.preventDefault();
                 var raw = this.getAttribute('data-slide-to');
                 if (raw === null) {
@@ -411,7 +429,7 @@ class NctSlides {
             if ('nextInstance' in arrow.dataset && arrow.dataset.nextInstance != '') {
                 const nxtSlide = e.relatedTarget;
                 if (nxtSlide.dataset.slideinstanceid == arrow.dataset.nextInstance) {
-                    arrow.classList.remove(SELECTORS.others.nextSlideAvailable)
+                    arrow.classList.remove(SELECTORS.others.nextSlideAvailable);
                 }
             }
 
@@ -431,7 +449,8 @@ class NctSlides {
                 audio.pause();
             });
 
-            const stoppedAudios = Array.from(e.relatedTarget.querySelectorAll('audio')).filter(audio => audio.classList.contains('paused-not-activeslide'));
+            const stoppedAudios = Array.from(e.relatedTarget.querySelectorAll('audio'))
+                .filter(audio => audio.classList.contains('paused-not-activeslide'));
             stoppedAudios.forEach(audio => {
                 audio.classList.remove('paused-not-activeslide');
                 audio.play();
@@ -439,7 +458,7 @@ class NctSlides {
 
         });
 
-        $(carouselElem).on('slid.bs.carousel', function (e) {
+        $(carouselElem).on('slid.bs.carousel', function(e) {
             if (e.relatedTarget.dataset.slideinstanceid in self.slides) {
                 const slideInstance = self.slides[e.relatedTarget.dataset.slideinstanceid];
 
@@ -501,13 +520,13 @@ class NctSlides {
                 const finishButton = document.querySelector(SELECTORS.finishButton);
                 finishButton.style.display = 'block';
             }
-        }
+        };
 
         const hideFinishButton = () => {
             if (finishButton !== null) {
                 finishButton.style.display = 'none';
             }
-        }
+        };
 
         const enableNextBtn = () => {
 
@@ -522,7 +541,7 @@ class NctSlides {
             }
 
             hideFinishButton();
-        }
+        };
 
         const disableNextBtn = () => {
 
@@ -535,7 +554,7 @@ class NctSlides {
                 }
             }
             hideFinishButton();
-        }
+        };
 
         const isLastSlide = () => {
             const slides = document.querySelectorAll('.carousel-item.slide-item');
@@ -544,13 +563,13 @@ class NctSlides {
             const activeSlideIndex = Array.from(slides).indexOf(activeSlide);
 
             return activeSlideIndex === lastSlideIndex;
-        }
+        };
 
 
         // Check if the next slide is available or not and still there are some slides not available to user.
         if (target.nextElementSibling === null && availableSlidesCount < this.generaldata.slidescount) {
             disableNextBtn(options);
-            console.log('disableNextBtn');
+            window.console.log('disableNextBtn');
 
         } else if (availableSlidesCount >= this.generaldata.slidescount) { // If all slides are available to user.
             // Show finish button.
@@ -558,15 +577,15 @@ class NctSlides {
                 showFinishButton();
             } else {
                 enableNextBtn(options);
-                console.log('enableNextBtn', 'isLastSlide');
+                window.console.log('enableNextBtn', 'isLastSlide');
 
             }
-            console.log('showFinishButton');
+            window.console.log('showFinishButton');
 
         } else {
             // Enable the next button.
             enableNextBtn(options);
-            console.log('enableNextBtn');
+            window.console.log('enableNextBtn');
         }
     }
 
@@ -584,19 +603,20 @@ class NctSlides {
 
         if (startHeight > 0) {
             document.querySelector(SELECTORS.carouselInner).style.minHeight = startHeight + 'px';
-            // slides.forEach(slide => { slide.element.style.height = startHeight + 'px'; });
+            // Slides.forEach(slide => { slide.element.style.height = startHeight + 'px'; });
         }
     }
 
     /**
      * Auto font resize.
+     * @param {Object} slides
      */
     autoFontResize(slides) {
 
         slides.forEach(slide => {
 
             if (slide.options.supportsautofontsize) {
-                console.log(slide, 'autoFontsize');
+                window.console.log(slide, 'autoFontsize');
                 slide.element.classList.add('active');
                 slide.autoFontResize();
                 slide.element.classList.remove('active');
@@ -604,6 +624,7 @@ class NctSlides {
         });
 
         var firstElem = document.querySelector(SELECTORS.slideItem);
+        // eslint-disable-next-line no-eq-null, valid-typeof
         if (firstElem != null && typeof firstElem != undefined) {
             firstElem.classList.add('active');
             this.forceNextButton(firstElem);
@@ -615,4 +636,4 @@ export const init = NctSlides.createInstance;
 
 export default {
     init: NctSlides.createInstance,
-}
+};

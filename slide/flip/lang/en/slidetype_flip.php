@@ -17,25 +17,13 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_flip
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Flip - slide';
-$string['slidedescription'] = 'Flip slide for the slides module';
-// $string['contentimage'] = 'Content image ';
-// $string['contentimageheight'] = 'Content image height';
 $string['content'] = 'Content';
-// $string['contentimage'] = 'Content image';
-// $string['contentimageheight'] = 'Content image height';
-$string['flipsectionheader'] = 'Flip section header';
-$string['flipscount'] = 'Flips count';
-$string['updateflipscount'] = 'Update flips count';
 $string['contentheader'] = 'Content header';
-$string['content'] = 'Content';
-$string['feedback'] = 'Feedback';
-$string['flipfrontimage'] = 'Front image (optional)';
 $string['dynamiccontent_help'] = '
 <p>Make sure each question and answer is on a separate line.</p>
 <b>eg: </b>
@@ -47,3 +35,10 @@ Front of Card 2
 line break
 Back of Card 2
 line break';
+$string['feedback'] = 'Feedback';
+$string['flipfrontimage'] = 'Front image (optional)';
+$string['flipscount'] = 'Flips count';
+$string['flipsectionheader'] = 'Flip section header';
+$string['pluginname'] = 'Flip - slide';
+$string['slidedescription'] = 'Flip slide for the slides module';
+$string['updateflipscount'] = 'Update flips count';

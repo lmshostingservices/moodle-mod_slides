@@ -20,17 +20,26 @@ use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    slidetype_flip
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 8;
 
     /**
      * Display the content image in left side.
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    slidetype_flip
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     public const IMAGELEFT = 1;
 
     /**
@@ -39,7 +48,12 @@ class slideinstance extends \mod_slides\slideinstance {
     public const IMAGERIGHT = 0;
 
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
 
         if (!isset($this->slidedata->contents)) {
             $this->get_data_for_form();
@@ -70,9 +84,9 @@ class slideinstance extends \mod_slides\slideinstance {
     /**
      * Update the slide content viewed index.
      *
-     * @param integer $slideinstanceid
-     * @param integer $userid
-     * @param integer $contentviewedindex
+     * @param int $slideinstanceid
+     * @param int $userid
+     * @param int $contentviewedindex
      * @return void
      */
     public function update_slide_content_viewed(int $slideinstanceid, int $userid, int $contentviewedindex) {
@@ -96,9 +110,7 @@ class slideinstance extends \mod_slides\slideinstance {
             if ($DB->update_record('slides_slide_completion', $record)) {
                 return $record->id;
             }
-
         } else {
-
             $record = (object) $condition;
             $record->viewed = 1;
             $record->contentcount = $contentcount;
@@ -145,7 +157,7 @@ class slideinstance extends \mod_slides\slideinstance {
         $this->slidedata->contentimage = $this->get_slide_file_url('contentimage', $this->slidedata->slideinstanceid, 'mod_slides');
         $data = $this->slidedata;
 
-        list($viewedindex, $completed) = $this->has_view_option(false);
+        [$viewedindex, $completed] = $this->has_view_option(false);
 
         $contents = array_values($this->slidedata->contents);
         $contents = array_filter($contents, fn($value) => $value->content);
@@ -167,22 +179,32 @@ class slideinstance extends \mod_slides\slideinstance {
 
         $listenitems = [];
         if (!empty($contents)) {
-
             foreach ($contents as $key => $content) {
-
                 $index = $key + 1;
                 $viewed = array_key_exists($index, $additional) || $completed;
 
                 $text = file_rewrite_pluginfile_urls(
-                    $content->content, 'pluginfile.php', $this->context->id, 'mod_slides', 'flipcontent_' . $index, $content->slideinstanceid, );
+                    $content->content,
+                    'pluginfile.php',
+                    $this->context->id,
+                    'mod_slides',
+                    'flipcontent_' . $index,
+                    $content->slideinstanceid,
+                );
 
                 $feedback = file_rewrite_pluginfile_urls(
-                    $content->feedback, 'pluginfile.php', $this->context->id, 'mod_slides', 'flipfeedback_' . $index, $content->slideinstanceid);
+                    $content->feedback,
+                    'pluginfile.php',
+                    $this->context->id,
+                    'mod_slides',
+                    'flipfeedback_' . $index,
+                    $content->slideinstanceid
+                );
 
                 // Get front image URL if exists.
                 $frontimageurl = $this->get_flip_frontimage_url($index, $content->slideinstanceid);
 
-                // TODO: File rewrite url.
+                // Future improvement: File rewrite url.
                 $item = (object) [
                     'contentitemindex' => $index,
                     'content' => $text,
@@ -192,7 +214,7 @@ class slideinstance extends \mod_slides\slideinstance {
                     'viewed' => $viewed, // Viewed status of this slide.
                     'currentitem' => true,
                     'itemcompleted' => $viewed ? true : false,
-                    'isflipped' =>  $completed || array_key_exists($index, $additional) ? true : false,
+                    'isflipped' => $completed || array_key_exists($index, $additional) ? true : false,
                 ];
 
                 // Inlcudes the listen options related data for the item.
@@ -205,16 +227,14 @@ class slideinstance extends \mod_slides\slideinstance {
         // Format the listen content.
         $this->format_listencontent_data($data, $listenitems, false, $completed, $viewedindex, $index ?? 0);
 
-        // print_obj($data);
-
         return $data;
-
     }
 
 
     /**
      * Generate the styles.
      *
+     * @param mixed $uniqueid
      * @return void
      */
     protected function generate_styles($uniqueid) {
@@ -239,7 +259,7 @@ class slideinstance extends \mod_slides\slideinstance {
             $headingstyle = $fonturl . $font;
             $imports .= "@import url('$headingstyle');";
 
-            $feedback[] = 'font-family: "'.$styles['feedbackfont'].'", serif;
+            $feedback[] = 'font-family: "' . $styles['feedbackfont'] . '", serif;
                         font-optical-sizing: auto;';
         }
 
@@ -247,7 +267,7 @@ class slideinstance extends \mod_slides\slideinstance {
             $rules = implode('', $feedback);
             $style .= '
                 .nct-slides-view-content ' . $uniqueid . '  .flip-feedback-side .content {
-                    '.$rules.'
+                    ' . $rules . '
                 }';
         }
 

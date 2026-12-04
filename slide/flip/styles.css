@@ -109,26 +109,32 @@
 /* =====================================================================
    PREMIUM FLIP CARDS — real 3D flip, shaded faces, hover, tap hint.
    ===================================================================== */
-#mod-nct-slides .slide-flip-contents .slide-listen-contents { gap: 22px; }
+#mod-nct-slides .slide-flip-contents .slide-listen-contents {
+    gap: 22px;
+}
 #mod-nct-slides .slide-flip .flip-card-content {
     perspective: 1400px;
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
     min-height: 210px;
-    transition: transform .25s cubic-bezier(.22,.68,.24,1);
+    transition: transform .25s cubic-bezier(.22, .68, .24, 1);
 }
-#mod-nct-slides .slide-flip-contents .listen-content-item:hover .flip-card-content { transform: translateY(-4px); }
+#mod-nct-slides .slide-flip-contents .listen-content-item:hover .flip-card-content {
+    transform: translateY(-4px);
+}
 #mod-nct-slides .flip-card-block {
     position: relative;
     width: 100%;
     min-height: 210px;
     transform-style: preserve-3d;
-    transition: transform .6s cubic-bezier(.22,.68,.24,1);
+    transition: transform .6s cubic-bezier(.22, .68, .24, 1);
     cursor: pointer;
 }
 #mod-nct-slides .flip-card-content.child-flipped .flip-card-block.flipped,
-#mod-nct-slides .flip-card-block.flipped { transform: rotateY(180deg); }
+#mod-nct-slides .flip-card-block.flipped {
+    transform: rotateY(180deg);
+}
 #mod-nct-slides .flip-card-block .flip-content-block {
     position: absolute !important;
     inset: 0 !important;
@@ -166,25 +172,33 @@
    from the actual theme primary; the plain colour before it is the fallback. */
 #mod-nct-slides .flip-card-block .flip-question-side {
     background: #eef0fb;
-    background: linear-gradient(160deg,
-        color-mix(in srgb, var(--bs-primary, #4347cc) 7%, #ffffff) 0%,
-        color-mix(in srgb, var(--bs-primary, #4347cc) 18%, #ffffff) 100%);
-    border: 1px solid rgba(67,71,204,.18);
-    border: 1px solid color-mix(in srgb, var(--bs-primary, #4347cc) 22%, #ffffff);
+    background:
+        linear-gradient(
+            160deg,
+            color-mix(in srgb, var(--bs-primary, #4347cc) 7%, #fff) 0%,
+            color-mix(in srgb, var(--bs-primary, #4347cc) 18%, #fff) 100%
+        );
+    border: 1px solid rgba(67, 71, 204, .18);
+    border: 1px solid color-mix(in srgb, var(--bs-primary, #4347cc) 22%, #fff);
     color: #1f2733;
-    box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 8px 24px rgba(16,24,40,.07);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .07);
 }
 /* Back: richer gradient of the same primary, white text. */
 #mod-nct-slides .flip-card-block .flip-feedback-side {
     transform: rotateY(180deg);
     background: #4347cc;
-    background: linear-gradient(165deg,
-        var(--bs-primary, #4347cc) 0%,
-        color-mix(in srgb, var(--bs-primary, #4347cc) 68%, #ffffff) 100%);
+    background:
+        linear-gradient(
+            165deg,
+            var(--bs-primary, #4347cc) 0%,
+            color-mix(in srgb, var(--bs-primary, #4347cc) 68%, #fff) 100%
+        );
     color: #fff;
-    box-shadow: 0 8px 26px rgba(67,71,204,.26);
+    box-shadow: 0 8px 26px rgba(67, 71, 204, .26);
 }
-#mod-nct-slides .flip-card-block:hover .flip-question-side { box-shadow: 0 12px 30px rgba(16,24,40,.12); }
+#mod-nct-slides .flip-card-block:hover .flip-question-side {
+    box-shadow: 0 12px 30px rgba(16, 24, 40, .12);
+}
 
 /* Question / answer sit as CLEAN TEXT on the card — no inner pill, box or padding. */
 #mod-nct-slides .flip-card-block .flip-content-block .content {
@@ -212,16 +226,21 @@
     margin: 0 0 6px !important;
     font-size: inherit;
 }
-#mod-nct-slides .flip-card-block .flip-feedback-side .content { font-weight: 500; }
+#mod-nct-slides .flip-card-block .flip-feedback-side .content {
+    font-weight: 500;
+}
 
 /* Remove the green tick / option clutter from the faces entirely. */
-#mod-nct-slides .flip-card-block .slides-option { display: none !important; }
+#mod-nct-slides .flip-card-block .slides-option {
+    display: none !important;
+}
 
 /* One subtle, centred flip affordance per face. */
 #mod-nct-slides .flip-card-block .flip-question-side::after {
     content: "Tap to flip";
     position: absolute;
-    left: 0; right: 0;
+    left: 0;
+    right: 0;
     bottom: 12px;
     text-align: center;
     font-size: 10.5px;
@@ -233,18 +252,25 @@
 #mod-nct-slides .flip-card-block .flip-feedback-side::after {
     content: "Tap to flip back";
     position: absolute;
-    left: 0; right: 0;
+    left: 0;
+    right: 0;
     bottom: 12px;
     text-align: center;
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: rgba(255,255,255,.72);
+    color: rgba(255, 255, 255, .72);
 }
+
 @media (max-width: 767.98px) {
-    #mod-nct-slides .slide-flip-contents .slide-listen-contents .listen-content-item:not(.hide) { flex-basis: 100%; }
-    #mod-nct-slides .flip-card-block, #mod-nct-slides .slide-flip .flip-card-content { min-height: 180px; }
+    #mod-nct-slides .slide-flip-contents .slide-listen-contents .listen-content-item:not(.hide) {
+        flex-basis: 100%;
+    }
+    #mod-nct-slides .flip-card-block,
+    #mod-nct-slides .slide-flip .flip-card-content {
+        min-height: 180px;
+    }
 }
 
 /* =====================================================================
@@ -280,6 +306,7 @@
     min-height: 0;
     margin: 0;
 }
+
 @media (max-width: 767.98px) {
     #mod-nct-slides .carousel-item.slide-flip.active .slide-flip-contents .slide-listen-contents {
         grid-template-columns: 1fr;
@@ -292,6 +319,7 @@
     min-height: 210px;
     height: 100%;
 }
+
 @media (max-width: 767.98px) {
     #mod-nct-slides .carousel-item.slide-flip.active .slide-flip-contents .slide-listen-contents .listen-content-item:not(.hide) {
         flex-basis: 100%;

@@ -26,7 +26,7 @@ namespace mod_slides\form;
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->libdir.'/filelib.php');
+require_once($CFG->libdir . '/filelib.php');
 
 use curl;
 use stdClass;
@@ -36,7 +36,7 @@ use cache;
 use mod_slides\autohelper;
 use mod_slides\slideinstance;
 
-require_once($CFG->dirroot.'/lib/formslib.php');
+require_once($CFG->dirroot . '/lib/formslib.php');
 
 
 /**
@@ -51,18 +51,26 @@ abstract class general_slide_form extends \moodleform {
      *
      * @var array
      */
-    public $_customdata;
+    public $_customdata; // phpcs:ignore PSR2.Classes.PropertyDeclaration.Underscore
 
+    /** @var mixed Slide. */
     protected $slide;
 
+    /** @var mixed Context. */
     protected $context;
 
+    /** @var bool Supportaudio. */
     protected bool $supportaudio = true;
 
+    /** @var int Listendurationcounts. */
     protected int $listendurationcounts = 1;
 
+    /** @var bool Ffmpeginstalled. */
     protected bool $ffmpeginstalled = false;
 
+    /**
+     * Definition.
+     */
     public function definition() {
 
         global $USER, $CFG, $COURSE, $PAGE;
@@ -92,6 +100,9 @@ abstract class general_slide_form extends \moodleform {
         $mform->setType('slidesid', PARAM_INT);
     }
 
+    /**
+     * Standard intro elements.
+     */
     public function standard_intro_elements() {
 
         $mform = $this->_form;
@@ -105,10 +116,9 @@ abstract class general_slide_form extends \moodleform {
         if ($slide->supports_autosplit()) {
             $this->include_autosplit_method();
         }
-        // $mform->addElement('header', 'slidesettings', get_string('slidesettings', 'mod_slides', ucfirst($slide->slide_name())));
         $mform->addElement('header', 'generalsettings', get_string('general'));
 
-        $mform->addElement('text', 'name',  get_string('slidetitle', 'mod_slides'),  'maxlength="100" size="30"');
+        $mform->addElement('text', 'name', get_string('slidetitle', 'mod_slides'), 'maxlength="100" size="30"');
         $mform->setType('name', PARAM_NOTAGS);
 
         // Visibility for General slide.
@@ -120,10 +130,7 @@ abstract class general_slide_form extends \moodleform {
         $mform->addElement('select', 'status', get_string('visibility', 'mod_slides'), $visibleoptions);
         $mform->addHelpButton('status', 'visibility', 'mod_slides');
 
-        // Title.
-        // $options = slides_get_editor_options($this->context);
         $editor = $mform->addElement('editor', 'title', get_string('title', 'mod_slides'), ['rows' => 3]);
-
     }
 
     /**
@@ -165,11 +172,17 @@ abstract class general_slide_form extends \moodleform {
 
         // Print the required moodle fields first.
         // Title for General slide.
-        // $mform->addElement('header', 'generalsettings', get_string('generaltitle', 'mod_slides'));
+        // $mform->addElement('header', 'generalsettings', get_string('generaltitle', 'mod_slides'));.
     }
 
 
-    public function include_animations(bool $image=true, bool $content=true) {
+    /**
+     * Include animations.
+     *
+     * @param bool $image
+     * @param bool $content
+     */
+    public function include_animations(bool $image = true, bool $content = true) {
 
         $mform = $this->_form;
         $mform->addElement('header', 'animationsettings', get_string('animationtitle', 'mod_slides'));
@@ -183,15 +196,16 @@ abstract class general_slide_form extends \moodleform {
             // Animation of the contents.
             $mform->addElement('select', 'options[animation]', get_string('animation', 'slides'), $animations);
         }
-
     }
 
     /**
      * Appearance.
      *
+     * @param bool $heading
+     * @param bool $content
      * @return void
      */
-    public function include_appearance(bool $heading=true, bool $content=true) {
+    public function include_appearance(bool $heading = true, bool $content = true) {
         global $PAGE;
 
         $mform = $this->_form;
@@ -199,7 +213,11 @@ abstract class general_slide_form extends \moodleform {
         $mform->addElement('header', 'appearancesettings', get_string('appearancetitle', 'mod_slides'));
 
          // Font style and size.
-        $mform->addElement('static', 'answerheader', html_writer::tag('p', "<b>" . get_string('staticfontstylesize', 'slides') . "</b>"));
+        $mform->addElement(
+            'static',
+            'answerheader',
+            html_writer::tag('p', "<b>" . get_string('staticfontstylesize', 'slides') . "</b>"),
+        );
 
         // Fonts styling.
         $fonts = ['' => 'None'] + $this->get_google_webfonts();
@@ -207,39 +225,53 @@ abstract class general_slide_form extends \moodleform {
         // Heading font style and size.
         if ($heading) {
             $group = [];
-            $group[] = $mform->createElement('autocomplete', 'options[fontstyle][headingfont]', get_string('headingfonts', 'slides'), $fonts);
-            $group[] = $mform->createElement('html', '<div class="slides-fontstyle-demo" data-target="#id_options_fontstyle_headingfont" style="color:var(--primary);flex:2;padding:10px;padding-top:35px;"><h3>This is Demo Heading Style </h3></div>');
+            $group[] = $mform->createElement(
+                'autocomplete',
+                'options[fontstyle][headingfont]',
+                get_string('headingfonts', 'slides'),
+                $fonts,
+            );
+            $group[] = $mform->createElement(
+                'html',
+                '<div class="slides-fontstyle-demo" data-target="#id_options_fontstyle_headingfont" ' .
+                    'style="color:var(--primary);flex:2;padding:10px;padding-top:35px;"><h3>This is Demo Heading Style </h3></div>',
+            );
             $mform->addGroup($group, 'headingfontstyles', get_string('headingfonts', 'slides'), '', false);
 
-            // Font size
+            // Font size.
             $mform->addElement('text', 'options[fontstyle][headingsize]', get_string('headingfontsize', 'slides'), '16');
             $mform->setType('options[fontstyle][headingsize]', PARAM_INT);
             $mform->addRule('options[fontstyle][headingsize]', get_string('onlynumeric', 'mod_slides'), 'numeric', null, 'client');
-            // $mform->hideIf('fontstyle[headingsize]', 'autotextsize', 'eq', 1);
         }
 
         if ($content) {
             // Paragraph font style.
             $group = [];
-            $group[] = $mform->createElement('autocomplete', 'options[fontstyle][contentfont]', get_string('contentfonts', 'slides'), $fonts);
-            $group[] = $mform->createElement('html', '<div class="slides-fontstyle-demo" data-target="#id_options_fontstyle_contentfont" style="flex:2;padding:5px;">
+            $group[] = $mform->createElement(
+                'autocomplete',
+                'options[fontstyle][contentfont]',
+                get_string('contentfonts', 'slides'),
+                $fonts,
+            );
+            $group[] = $mform->createElement('html', '<div class="slides-fontstyle-demo" ' .
+                'data-target="#id_options_fontstyle_contentfont" style="flex:2;padding:5px;">
                 <p> Lorem ipsum dolor sit amet, consectetur adipiscing elit.
                 Cras lacinia nisl accumsan tincidunt bibendum. Aliquam eget mattis metus.
-                Aenean id dolor a orci accumsan rhoncus. Lorem ipsum dolor sit amet </p></div>'
-            );
+                Aenean id dolor a orci accumsan rhoncus. Lorem ipsum dolor sit amet </p></div>');
             $mform->addGroup($group, 'contentfontstyles', get_string('contentfonts', 'slides'), '', false);
 
-        // Auto text size.
-        // $mform->addElement('advcheckbox', 'options[autotextsize]', get_string('autotextsize', 'slides'));
-
-        // Paragraph font size.
+            // Paragraph font size.
             $mform->addElement('text', 'options[fontstyle][contentsize]', get_string('contentfontsize', 'slides'), '16');
             $mform->setType('options[fontstyle][contentsize]', PARAM_INT);
             $mform->addRule('options[fontstyle][contentsize]', get_string('onlynumeric', 'mod_slides'), 'numeric', null, 'client');
             $mform->hideIf('options[fontstyle][contentsize]', 'autotextsize', 'eq', 1);
         }
 
-        $PAGE->requires->js_call_amd('mod_slides/slide_editor', 'loadFontExample', ['demoSelectors' => ['#id_options_fontstyle_contentfont', '#id_options_fontstyle_headingfont'] ]);
+        $PAGE->requires->js_call_amd(
+            'mod_slides/slide_editor',
+            'loadFontExample',
+            ['demoSelectors' => ['#id_options_fontstyle_contentfont', '#id_options_fontstyle_headingfont'] ],
+        );
     }
 
     /**
@@ -249,7 +281,7 @@ abstract class general_slide_form extends \moodleform {
      *
      * @return void
      */
-    protected function include_listen_options(int $durationcount=1) {
+    protected function include_listen_options(int $durationcount = 1) {
 
         $mform = $this->_form;
 
@@ -274,7 +306,6 @@ abstract class general_slide_form extends \moodleform {
         $mform->hideIf('forcenext', 'options[forcelisten]', 'eq', 0);
 
         for ($i = 1; $i <= $durationcount; $i++) {
-
             $name = "options[listenduration][$i]";
 
             // Force seconds to listen the feedback.
@@ -289,10 +320,12 @@ abstract class general_slide_form extends \moodleform {
             $audioname = "listenaudio[$i]";
             $fileoptions = slides_get_file_options(['audio']);
             $mform->addElement('filemanager', $audioname, get_string('listenaudioconfig', 'mod_slides', 1), null, $fileoptions);
-            // $mform->hideIf($audioname, 'options[forcelisten]', 'neq', slideinstance::FORCEAUDIO);
         }
     }
 
+    /**
+     * Include autosplit method.
+     */
     protected function include_autosplit_method() {
 
         $mform = $this->_form;
@@ -307,33 +340,43 @@ abstract class general_slide_form extends \moodleform {
             return;
         }
 
-        // $mform->updateAttributes(['class' => 'mform form-inline']);
         if (autohelper::is_ffmpeg_installed()) {
-
             $this->ffmpeginstalled = true;
             // ...Audio split content.
-            $mform->addElement('filemanager', 'dynamicaudio', get_string('dynamicaudio', 'mod_slides'), null, slides_get_file_options(['audio']));
+            $mform->addElement(
+                'filemanager',
+                'dynamicaudio',
+                get_string('dynamicaudio', 'mod_slides'),
+                null,
+                slides_get_file_options(['audio']),
+            );
 
             // Set config of interval for split.
             $seconds = get_config('slides', 'audiosilenceduration');
             $seconds = $seconds ?: autohelper::SILENCE_TWOSECOND;
-            $mform->addElement('html', html_writer::div(html_writer::tag('div', get_string('dynamicaudioinstruction', 'mod_slides', $seconds), ['class' => 'ffmpeg-instruction']), 'nct-config-warning'));
+            $mform->addElement(
+                'html',
+                html_writer::div(
+                    html_writer::tag(
+                        'div',
+                        get_string('dynamicaudioinstruction', 'mod_slides', $seconds),
+                        ['class' => 'ffmpeg-instruction'],
+                    ),
+                    'nct-config-warning',
+                ),
+            );
 
-            /* if (!empty($this->_customdata['slideinstanceid'])) {
-                $methods = [
-                    0 => get_string('autosplitaudio', 'slides'),
-                    1 => get_string('splitaudiocustom', 'slides'),
-                ];
-                $mform->addElement('select', 'audiosplitmethod', get_string('audiosplitmethod', 'mod_slides'), $methods);
-                // $this->add_custom_audiotimes();
-            } else { */
-            $mform->addElement('hidden', 'audiosplitmethod', 0); // get_string('audiosplitmethod', 'mod_slides'), $methods);
+            $mform->addElement('hidden', 'audiosplitmethod', 0);
             $mform->setType('audiosplitmethod', PARAM_INT);
-            // }
-
         } else {
             // Warning for ffmpeg missing.
-            $mform->addElement('html', html_writer::div(html_writer::tag('div', get_string('installffmpeg', 'mod_slides'), ['class' => 'ffmpeg-missing']), 'nct-config-warning'));
+            $mform->addElement(
+                'html',
+                html_writer::div(
+                    html_writer::tag('div', get_string('installffmpeg', 'mod_slides'), ['class' => 'ffmpeg-missing']),
+                    'nct-config-warning',
+                ),
+            );
         }
 
         $this->add_split_buttons();
@@ -342,9 +385,6 @@ abstract class general_slide_form extends \moodleform {
     /**
      * Add the split content buttons group.
      *
-     * @param bool $cancel show cancel button
-     * @param string $submitlabel null means default, false means none, string is label text
-     * @param string $submit2label  null means default, false means none, string is label text
      * @return void
      */
     public function add_split_buttons() {
@@ -354,13 +394,10 @@ abstract class general_slide_form extends \moodleform {
         $splitbutton = [];
 
         if (!$this->supportaudio) {
-
             $splitbutton[] = &$mform->createElement('submit', 'splitcontent', get_string('splitcontent', 'mod_slides'), [
                 'data-formatchooser-field' => 'updateButton',
             ]);
-
         } else {
-
             if ($this->ffmpeginstalled) {
                 $splitbutton[] = &$mform->createElement('submit', 'updatedynamic', get_string('updatedynamic', 'mod_slides'), [
                     'data-formatchooser-field' => 'updateButton',
@@ -371,16 +408,11 @@ abstract class general_slide_form extends \moodleform {
                 'data-formatchooser-field' => 'updateButton',
             ]);
 
-            /* $splitbutton[] = &$mform->createElement('button', 'splitpreview', get_string('preview', 'core'), [
-                'data-formatchooser-field' => 'updateButton',
-            ]); */
-
             if ($this->ffmpeginstalled && !empty($this->_customdata['slideinstanceid'])) {
                 $splitbutton[] = &$mform->createElement('submit', 'splitaudio', get_string('splitaudio', 'mod_slides'), [
                     'data-formatchooser-field' => 'updateButton',
                 ]);
             }
-
         }
 
         $mform->addGroup($splitbutton, 'splitbuttonar', '', [' '], false);
@@ -400,7 +432,8 @@ abstract class general_slide_form extends \moodleform {
             return $fonts;
         } else {
             $curl = new curl();
-            $jsonlist = $curl->get('https://raw.githubusercontent.com/jonathantneal/google-fonts-complete/master/google-fonts.json');
+            $jsonlist = $curl->get('https://raw.githubusercontent.com/jonathantneal/google-fonts-complete/master/' .
+                'google-fonts.json');
             if (!empty($jsonlist)) {
                 $data = json_decode($jsonlist, true);
                 $font = array_keys($data);
@@ -456,7 +489,13 @@ abstract class general_slide_form extends \moodleform {
         // Title content.
         $data->title_editor = $data->title;
         $data = file_postupdate_standard_editor(
-            $data, 'title', $options, $this->context, 'mod_slides', 'title', $data->slideinstanceid ?: 0
+            $data,
+            'title',
+            $options,
+            $this->context,
+            'mod_slides',
+            'title',
+            $data->slideinstanceid ?: 0
         );
 
         $data->dynamiccontentformat = $data->dynamiccontent['format'] ?? FORMAT_HTML;
@@ -468,10 +507,11 @@ abstract class general_slide_form extends \moodleform {
     /**
      * Undocumented function
      *
-     * @param [type] $data
+     * @param mixed $data
+     * @param array $areas
      * @return void
      */
-    protected function prepare_additional_file_editors(&$data, array $areas=[]) {
+    protected function prepare_additional_file_editors(&$data, array $areas = []) {
 
         foreach ($areas as $field => $filearea) {
             $field = is_string($field) ?: $filearea;
@@ -484,10 +524,11 @@ abstract class general_slide_form extends \moodleform {
     /**
      *
      *
-     * @param [type] $data
+     * @param mixed $data
+     * @param array $areas
      * @return void
      */
-    protected function post_update_additional_file_editors(&$data, array $areas=[]) {
+    protected function post_update_additional_file_editors(&$data, array $areas = []) {
 
         foreach ($areas as $field => $filearea) {
             $field = is_string($field) ?: $filearea;
@@ -502,7 +543,6 @@ abstract class general_slide_form extends \moodleform {
      * @return void
      */
     protected function data_preprocessing(&$data) {
-
     }
 
     /**
@@ -531,7 +571,6 @@ abstract class general_slide_form extends \moodleform {
             $itemid = $this->prepare_filearea($data, $audioname, 'mod_slides', $filearea . $i, $data->slideinstanceid);
             $data->listenaudio[$i] = $itemid;
         }
-
     }
 
     /**
@@ -547,7 +586,6 @@ abstract class general_slide_form extends \moodleform {
         $areas = $slidetype::slide_fileareas_list();
         $this->post_update_additional_file_editors($data, $areas);
 
-        // print_obj($data);exit;
         if (empty($data->listenaudio)) {
             return false;
         }
@@ -557,11 +595,13 @@ abstract class general_slide_form extends \moodleform {
         foreach ($data->listenaudio as $key => $itemid) {
             // Save draft files to area.
             file_save_draft_area_files(
-                $data->listenaudio[$key], $this->context->id, 'mod_slides', $filearea . $key, $data->slideinstanceid
+                $data->listenaudio[$key],
+                $this->context->id,
+                'mod_slides',
+                $filearea . $key,
+                $data->slideinstanceid
             );
         }
-
-
     }
 
     /**
@@ -571,10 +611,17 @@ abstract class general_slide_form extends \moodleform {
      * @param string $field
      * @param string $component
      * @param string $filearea
+     * @param int|null $itemid
      *
      * @return void
      */
-    protected function save_filearea(stdClass $data, string $field, string $component='mod_slides', string $filearea='', int $itemid=null) {
+    protected function save_filearea(
+        stdClass $data,
+        string $field,
+        string $component = 'mod_slides',
+        string $filearea = '',
+        int $itemid = null
+    ) {
 
         // Use the field as filearea.
         $filearea = $filearea ?: $field;
@@ -584,7 +631,11 @@ abstract class general_slide_form extends \moodleform {
         }
         // Save draft files to area.
         file_save_draft_area_files(
-            $data->$field, $this->context->id, $component, $filearea, $itemid ?: $data->slideinstanceid
+            $data->$field,
+            $this->context->id,
+            $component,
+            $filearea,
+            $itemid ?: $data->slideinstanceid
         );
     }
 
@@ -595,10 +646,17 @@ abstract class general_slide_form extends \moodleform {
      * @param string $field
      * @param string $component
      * @param string $filearea
+     * @param int|null $itemid
      *
      * @return void
      */
-    protected function prepare_filearea(stdClass &$data, string $field, string $component='mod_slides', string $filearea='', int $itemid=null) {
+    protected function prepare_filearea(
+        stdClass &$data,
+        string $field,
+        string $component = 'mod_slides',
+        string $filearea = '',
+        int $itemid = null
+    ) {
 
         // Use the field as filearea.
         $filearea = $filearea ?: $field;
@@ -609,7 +667,12 @@ abstract class general_slide_form extends \moodleform {
         $itemid = $itemid ?: $fileitem;
 
         file_prepare_draft_area(
-            $draftitemid, $this->context->id, $component, $filearea, $itemid, slides_get_file_options($this->context)
+            $draftitemid,
+            $this->context->id,
+            $component,
+            $filearea,
+            $itemid,
+            slides_get_file_options($this->context)
         );
 
         $data->$field = $draftitemid;

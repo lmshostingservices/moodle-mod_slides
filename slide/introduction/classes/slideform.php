@@ -16,7 +16,17 @@
 
 namespace slidetype_introduction;
 
+/**
+ * Slideform class.
+ *
+ * @package    slidetype_introduction
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideform extends \mod_slides\form\general_slide_form {
+    /**
+     * Definition.
+     */
     public function definition() {
 
         // Callback to the parent is important. setup the context and other info.
@@ -40,7 +50,6 @@ class slideform extends \mod_slides\form\general_slide_form {
         $mform->addElement('text', 'introimageheight', get_string('introimageheight', 'mod_slides'), null);
         $mform->setType('introimageheight', PARAM_INT);
 
-
         $this->include_listen_options(1);
 
         $this->include_animations();
@@ -56,14 +65,11 @@ class slideform extends \mod_slides\form\general_slide_form {
      *
      * @param \stdClass $data
      * @return void
- * @package    mod_slides
- * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
- */
+     * @package    slidetype_introduction
+     * @copyright  2026 LMS-Labs
+     * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+     */
     protected function data_postprocessing(&$data) {
-
-        // // Save the intro image files.
-        // $this->save_filearea($data, 'introimage', 'mod_slides');
 
         // Slide editor file options.
         $options = slides_get_editor_options($this->context);
@@ -71,29 +77,21 @@ class slideform extends \mod_slides\form\general_slide_form {
         // Intro content.
         $data->introcontent_editor = $data->introcontent;
         $data = file_postupdate_standard_editor(
-            $data, 'introcontent', $options, $this->context, 'mod_slides', 'slidetype_introduction', $data->slideinstanceid ?: 0
+            $data,
+            'introcontent',
+            $options,
+            $this->context,
+            'mod_slides',
+            'slidetype_introduction',
+            $data->slideinstanceid ?: 0
         );
 
         $data->additional = json_encode([
             'text' => $data->introcontent,
             'format' => $data->introcontentformat,
-            'introimageheight' => $data->introimageheight
+            'introimageheight' => $data->introimageheight,
         ]);
 
         parent::data_postprocessing($data);
     }
-
-    /**
-     * Prepare the data before processing.
-     *
-     * Note: Only use this method for processing fileareas, to update the data structute please use the get_data_for_form.
-     * @param [type] $data
-     * @return void
-     */
-    /* public function prepare_files_editors(&$data) {
-
-        $this->prepare_filearea($data, 'introimage', 'mod_slides');
-
-    } */
-
 }

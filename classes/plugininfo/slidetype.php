@@ -20,7 +20,7 @@
  * @package    mod_slides
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author     LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slides\plugininfo;
@@ -64,7 +64,7 @@ class slidetype extends \core\plugininfo\base {
      * @return null|string node name or null if plugin does not create settings node (default)
      */
     public function get_settings_section_name() {
-        return 'slidetype'.$this->name.'settings';
+        return 'slidetype' . $this->name . 'settings';
     }
     /**
      * Loads plugin settings to the settings tree
@@ -103,5 +103,4 @@ class slidetype extends \core\plugininfo\base {
         global $CFG;
         parent::uninstall_cleanup();
     }
-
 }

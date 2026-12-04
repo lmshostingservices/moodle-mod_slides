@@ -20,7 +20,7 @@
  * @package    mod_slides
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @author     LMSACE Dev Team <lmsace.com>
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 /**
@@ -96,7 +96,7 @@ function slides_delete_instance($id) {
     global $CFG, $DB;
 
     // Slides module instance not found stop here.
-    if (!$record = $DB->get_record('slides', array('id' => $id))) {
+    if (!$record = $DB->get_record('slides', ['id' => $id])) {
         return false;
     }
 
@@ -107,13 +107,13 @@ function slides_delete_instance($id) {
     \core_completion\api::update_completion_date_event($cm->id, 'slides', $id, null);
 
     // Delete the instance.
-    $DB->delete_records('slides', array('id' => $record->id));
+    $DB->delete_records('slides', ['id' => $record->id]);
 
     // Collect all slide instance IDs for this activity.
     $slideinstanceids = $DB->get_fieldset_select('slides_slide', 'id', 'slidesid = ?', [$id]);
 
     if (!empty($slideinstanceids)) {
-        list($insql, $inparams) = $DB->get_in_or_equal($slideinstanceids);
+        [$insql, $inparams] = $DB->get_in_or_equal($slideinstanceids);
 
         // Delete slide options for all slides in this activity.
         $DB->delete_records_select('slides_options', "slideinstanceid $insql", $inparams);
@@ -158,7 +158,7 @@ function slides_supports($feature) {
         return MOD_PURPOSE_CONTENT;
     }
 
-    switch($feature) {
+    switch ($feature) {
         case FEATURE_GROUPS:
             return false;
         case FEATURE_GROUPINGS:
@@ -195,10 +195,10 @@ function slides_supports($feature) {
 function slides_view($data, $course, $cm, $context) {
 
     // Trigger course_module_viewed event.
-    $params = array(
+    $params = [
         'context' => $context,
-        'objectid' => $data->id
-    );
+        'objectid' => $data->id,
+    ];
 
     $event = \mod_slides\event\course_module_viewed::create($params);
     $event->add_record_snapshot('course_modules', $cm);
@@ -256,7 +256,7 @@ function mod_slides_core_calendar_provide_event_action($event, $factory, $userid
 function slides_reset_userdata($data) {
     // Any changes to the list of dates that needs to be rolled should be same during course restore and course reset.
     // See MDL-9367.
-    return array();
+    return [];
 }
 
 /**
@@ -270,7 +270,7 @@ function slides_reset_userdata($data) {
  * @return array
  */
 function slides_get_view_actions() {
-    return array('view', 'view all');
+    return ['view', 'view all'];
 }
 
 /**
@@ -284,7 +284,7 @@ function slides_get_view_actions() {
  * @return array
  */
 function slides_get_post_actions() {
-    return array('update', 'add');
+    return ['update', 'add'];
 }
 
 
@@ -321,7 +321,7 @@ function slides_output_fragment_get_slides_list($args) {
 function mod_slides_output_fragment_load_next_slide($args) {
     global $PAGE;
 
-    list ($course, $cm) = get_course_and_cm_from_cmid($args['cmid'], 'slides');
+     [$course, $cm] = get_course_and_cm_from_cmid($args['cmid'], 'slides');
     $currentslideinstanceid = $args['currentslide'];
 
     // Render the page view of the slides.
@@ -352,12 +352,12 @@ function mod_slides_output_fragment_load_next_slide($args) {
 function mod_slides_output_fragment_load_next_listeitem($args) {
     global $PAGE, $DB;
 
-    list ($course, $cm) = get_course_and_cm_from_cmid($args['cmid'], 'slides');
+     [$course, $cm] = get_course_and_cm_from_cmid($args['cmid'], 'slides');
     $slideinstanceid = $args['slideinstanceid'];
     $index = $args['index'];
 
     // Render the page view of the slides.
-    // $nextslide = mod_slides\helper::get_slide_from_instance($slideinstanceid, $cm->id);
+    // $nextslide = mod_slides\helper::get_slide_from_instance($slideinstanceid, $cm->id);.
     $slide = $DB->get_record('slides_slide', ['id' => $slideinstanceid]);
     $slideswidget = new mod_slides\widget($cm, $course);
     $result = $slideswidget->render_slides([$slide], true);
@@ -397,7 +397,6 @@ function slides_output_fragment_delete_slide($args) {
  */
 function slides_output_fragment_update_visibility($args) {
     if (isset($args['context']) && !empty($args['cmid'])) {
-
         require_capability('mod/slides:viewslideeditor', $args['context']);
 
         $slideshortname = $args['slideshortname'];
@@ -424,7 +423,6 @@ function slides_output_fragment_update_slides_order($args) {
         $slides = explode(',', $slides);
         foreach ($slides as $order => $slideid) {
             $order++;
-            // echo $order;
             $DB->set_field('slides_slide', 'sortorder', $order, ['id' => $slideid]);
         }
     }
@@ -439,7 +437,6 @@ function slides_output_fragment_update_slides_order($args) {
  */
 function slides_output_fragment_split_content($args) {
     global $CFG;
-    // require_once($CFG->dirroot . '/mod/slides/mod_form.php');
 
     $context = $args['context'];
     if ($context->contextlevel !== CONTEXT_MODULE || empty($args['content'])) {
@@ -460,9 +457,14 @@ function slides_output_fragment_split_content($args) {
 function slides_extend_settings_navigation(settings_navigation $settings, navigation_node $node) {
     global $PAGE;
     if (has_capability('mod/slides:viewslideeditor', $PAGE->cm->context)) {
-        $url = new moodle_url('/mod/slides/editor.php', array('id' => $PAGE->cm->id, 'sesskey' => sesskey()));
+        $url = new moodle_url('/mod/slides/editor.php', ['id' => $PAGE->cm->id, 'sesskey' => sesskey()]);
         $node->add(
-            get_string('slideseditor', 'mod_slides'), $url, navigation_node::TYPE_SETTING, null, 'editorslide', null
+            get_string('slideseditor', 'mod_slides'),
+            $url,
+            navigation_node::TYPE_SETTING,
+            null,
+            'editorslide',
+            null
         );
     }
 }
@@ -480,7 +482,7 @@ function slides_extend_settings_navigation(settings_navigation $settings, naviga
  * @param array $options additional options affecting the file serving
  * @return bool false if file not found, does not return if found - just send the file
  */
-function slides_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = array()) {
+function slides_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     global $DB;
 
     require_login();
@@ -492,7 +494,6 @@ function slides_pluginfile($course, $cm, $context, $filearea, $args, $forcedownl
     // Merge sub slides area files.
     $areas = \mod_slides\slide_editor::get_slides_areafiles($context->instanceid);
 
-    // $areas =
     $list = [];
     foreach ($areas as $area) {
         $list = array_merge($list, $area);
@@ -550,9 +551,9 @@ function slides_get_coursemodule_info($coursemodule) {
  * @param [type] $files
  * @return array
  */
-function slides_get_editor_options($context, $files=null) {
+function slides_get_editor_options($context, $files = null) {
     global $CFG;
-    return array(
+    return [
         'subdirs' => 1,
         'maxbytes' => $CFG->maxbytes,
         'maxfiles' => $files === null ? -1 : $files,
@@ -560,7 +561,7 @@ function slides_get_editor_options($context, $files=null) {
         'context' => $context,
         'noclean' => 1,
         'trusttext' => 0,
-    );
+    ];
 }
 
 /**
@@ -569,7 +570,7 @@ function slides_get_editor_options($context, $files=null) {
  * @param array $type
  * @return array
  */
-function slides_get_file_options($type=["web_image"]) {
+function slides_get_file_options($type = ["web_image"]) {
 
     return [
         'subdirs' => true,
@@ -578,4 +579,3 @@ function slides_get_file_options($type=["web_image"]) {
         'accepted_types' => $type,
     ];
 }
-

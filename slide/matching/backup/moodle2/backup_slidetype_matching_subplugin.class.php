@@ -17,7 +17,7 @@
 /**
  * This file contains the backup code for the slidetype_matching plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_matching
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -40,9 +40,9 @@ class backup_slidetype_matching_subplugin extends backup_subplugin {
         $subplugin = $this->get_subplugin_element();
         $matching = new backup_nested_element($this->get_recommended_name());
 
-        $subpluginmatching = new backup_nested_element('slidetype_matching', array('id'), array(
+        $subpluginmatching = new backup_nested_element('slidetype_matching', ['id'], [
             'slideinstanceid', 'content', 'contentformat', 'answer', 'timemodified',
-        ));
+        ]);
 
         // Connect XML elements into the tree.
         $subplugin->add_child($matching);
@@ -64,5 +64,4 @@ class backup_slidetype_matching_subplugin extends backup_subplugin {
 
         return $subplugin;
     }
-
 }

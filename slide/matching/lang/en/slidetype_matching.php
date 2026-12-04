@@ -17,21 +17,16 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_matching
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['answer'] = 'Answer';
+$string['content'] = 'Content';
+$string['contentheader'] = 'Content header';
+$string['matchingscount'] = 'Matchings count';
+$string['matchingsectionheader'] = 'Matching section header';
 $string['pluginname'] = 'Matching - slide';
 $string['slidedescription'] = 'Matching slide for the slides module';
-// $string['contentimage'] = 'Content image ';
-// $string['contentimageheight'] = 'Content image height';
-$string['content'] = 'Content';
-// $string['contentimage'] = 'Content image';
-// $string['contentimageheight'] = 'Content image height';
-$string['matchingsectionheader'] = 'Matching section header';
-$string['matchingscount'] = 'Matchings count';
 $string['updatematchingscount'] = 'Update matchings count';
-$string['contentheader'] = 'Content header';
-$string['content'] = 'Content';
-$string['answer'] = 'Answer';

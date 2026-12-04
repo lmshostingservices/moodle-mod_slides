@@ -19,28 +19,69 @@
  *
  * @package    mod_slides
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace mod_slides;
 
+/**
+ * Slidetype interface interface.
+ *
+ * @package    mod_slides
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 interface slidetype_interface {
+    /**
+     * Slide name.
+     *
+     * @return string
+     */
+    public static function slide_name(): string;
 
-    public static function slide_name() : string;
+    /**
+     * Slide shortname.
+     *
+     * @return string
+     */
+    public static function slide_shortname(): string;
 
-    public static function slide_shortname() : string;
+    /**
+     * Slide tablename.
+     *
+     * @return string
+     */
+    public static function slide_tablename(): string;
 
-    public static function slide_tablename() : string;
+    /**
+     * Slide description.
+     *
+     * @return string
+     */
+    public static function slide_description(): string;
 
-    public static function slide_description() : string;
+    /**
+     * Slide icon.
+     *
+     * @return string
+     */
+    public static function slide_icon(): string;
 
-    public static function slide_icon() : string;
+    /**
+     * Slide fileareas list.
+     *
+     * @return array
+     */
+    public static function slide_fileareas_list(): array;
 
-    public static function slide_fileareas_list() : array;
 
 
-    // public static function slidetype_id() : int;
-
-    public function is_user_completed(int $userid, int $instanceid) : bool;
-
+    /**
+     * Is user completed.
+     *
+     * @param int $userid
+     * @param int $instanceid
+     * @return bool
+     */
+    public function is_user_completed(int $userid, int $instanceid): bool;
 }

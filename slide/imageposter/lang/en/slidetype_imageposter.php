@@ -17,9 +17,9 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_imageposter
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 $string['pluginname'] = 'Imageposter - slide';

@@ -17,9 +17,9 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_video
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace slidetype_video;
@@ -31,21 +31,47 @@ use moodle_url;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    slidetype_video
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 1;
 
+    /** Forceend. */
     public const FORCEEND = 1; // Same as audio, not used the audio as listen option.
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
         return self::COMPLETION_COUNT;
     }
 
+    /**
+     * Get data for form.
+     *
+     * @return stdClass
+     */
     public function get_data_for_form(): stdClass {
         return $this->slidedata;
     }
 
+    /**
+     * Export for template.
+     *
+     * @param renderer_base $output
+     * @return mixed
+     */
     public function export_for_template(renderer_base $output) {
         global $OUTPUT;
 
@@ -53,7 +79,7 @@ class slideinstance extends \mod_slides\slideinstance {
 
         $data = $this->slidedata;
 
-        list($viewedindex, $completed) = $this->has_view_option();
+        [$viewedindex, $completed] = $this->has_view_option();
 
         if (empty($this->slidedata->additional['videourl'])) {
             $completed = true;
@@ -70,20 +96,13 @@ class slideinstance extends \mod_slides\slideinstance {
                 $controls['muted'] = true;
             }
 
-            $videoembed .= html_writer::tag('video',
-                html_writer::empty_tag('source', ['src' => $this->slidedata->additional['videourl']]), $controls);
+            $videoembed .= html_writer::tag(
+                'video',
+                html_writer::empty_tag('source', ['src' => $this->slidedata->additional['videourl']]),
+                $controls
+            );
         }
         $videoembed .= html_writer::end_div();
-
-        /* if (!empty($this->slidedata->additional['videourl'])) {
-            $plugin = new media_videojs_plugin();
-            $url = new moodle_url($this->slidedata->additional['videourl']);
-            $controls = ['controls' => 'controls', 'width' => '1800', 'id' => 'video-element-'.$data->id];
-            if (!empty($this->slidedata->additional['mute'])) {
-                $controls['muted'] = true;
-            }
-            $videoembed = $plugin->embed([$url], 'slidetype_video', '100%', '100%', $controls);
-        } */
 
         $index = 1;
         $content = (object) [
@@ -105,5 +124,4 @@ class slideinstance extends \mod_slides\slideinstance {
 
         return $data;
     }
-
 }

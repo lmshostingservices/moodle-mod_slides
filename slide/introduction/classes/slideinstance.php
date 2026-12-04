@@ -17,9 +17,9 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_introduction
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 namespace slidetype_introduction;
@@ -28,19 +28,35 @@ use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
 
+/**
+ * Slideinstance class.
+ *
+ * @package    slidetype_introduction
+ * @copyright  2026 LMS-Labs
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 class slideinstance extends \mod_slides\slideinstance {
+    /** @var mixed Data. */
     protected $data;
 
+    /** Completion count. */
     public const COMPLETION_COUNT = 1;
 
-   /*  public static function instance(int $instanceid): self  {
-        return new self($instanceid);
-    } */
 
-    public function get_completion_content_count() : int {
+    /**
+     * Get completion content count.
+     *
+     * @return int
+     */
+    public function get_completion_content_count(): int {
         return self::COMPLETION_COUNT;
     }
 
+    /**
+     * Get data for form.
+     *
+     * @return stdClass
+     */
     public function get_data_for_form(): stdClass {
 
         $this->slidedata->introcontent = $this->slidedata->additional ?? [];
@@ -53,6 +69,12 @@ class slideinstance extends \mod_slides\slideinstance {
     }
 
 
+    /**
+     * Export for template.
+     *
+     * @param renderer_base $output
+     * @return mixed
+     */
     public function export_for_template(renderer_base $output) {
 
         $this->get_data_for_form();
@@ -64,9 +86,9 @@ class slideinstance extends \mod_slides\slideinstance {
         }
 
         $data = $this->slidedata;
-        $data->introimageheight = $data->introimageheight ? $data->introimageheight .'px' : '100%';
+        $data->introimageheight = $data->introimageheight ? $data->introimageheight . 'px' : '100%';
 
-        list($viewedindex, $completed) = $this->has_view_option();
+        [$viewedindex, $completed] = $this->has_view_option();
 
         // Complete the intro if the slide is empty.
         if (empty($this->slidedata->introcontent['text'])) {
@@ -93,7 +115,5 @@ class slideinstance extends \mod_slides\slideinstance {
         $data->hidecontentsection = empty($this->slidedata->introcontent['text']) && empty($content->listenaudio);
 
         return $data;
-
     }
-
 }

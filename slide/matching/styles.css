@@ -163,11 +163,13 @@
     border-left: 4px solid var(--bs-primary, var(--primary, #0f6cbf));
     border-radius: 12px;
     background: #fff;
-    box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
     padding: 14px 16px;
     margin-bottom: 18px;
 }
-#mod-nct-slides .activity-block .slides-ans-block { gap: 24px; }
+#mod-nct-slides .activity-block .slides-ans-block {
+    gap: 24px;
+}
 
 /* Drop zone */
 #mod-nct-slides .slide-matching-contents .drophome {
@@ -175,12 +177,12 @@
     border: 2px dashed #b9c6da;
     border-radius: 14px;
     background: linear-gradient(180deg, #fbfdff, #f2f6fc);
-    transition: border-color .2s cubic-bezier(.22,.68,.24,1), background-color .2s ease, box-shadow .2s ease;
+    transition: border-color .2s cubic-bezier(.22, .68, .24, 1), background-color .2s ease, box-shadow .2s ease;
 }
 #mod-nct-slides .slide-matching-contents .valid-drag-over-drop {
     border-color: var(--bs-primary, var(--primary, #0f6cbf)) !important;
-    background: rgba(15,108,191,.08) !important;
-    box-shadow: 0 0 0 4px rgba(15,108,191,.16);
+    background: rgba(15, 108, 191, .08) !important;
+    box-shadow: 0 0 0 4px rgba(15, 108, 191, .16);
 }
 
 /* Draggable chips */
@@ -188,23 +190,23 @@
     background: #fff;
     border: 1px solid #e6e9f0;
     border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
     padding: 12px 14px;
     color: #1f2733;
     cursor: grab;
     touch-action: none; /* enable touch dragging instead of page scroll */
     -webkit-user-select: none;
     user-select: none;
-    transition: box-shadow .2s ease, transform .15s cubic-bezier(.22,.68,.24,1), border-color .2s ease, background-color .2s ease;
+    transition: box-shadow .2s ease, transform .15s cubic-bezier(.22, .68, .24, 1), border-color .2s ease, background-color .2s ease;
 }
 #mod-nct-slides .slide-matching-contents .draghome:hover {
-    box-shadow: 0 6px 16px rgba(16,24,40,.10);
+    box-shadow: 0 6px 16px rgba(16, 24, 40, .10);
     transform: translateY(-1px);
     border-color: #cbd6e6;
 }
 #mod-nct-slides .slide-matching-contents .draghome.beingdragged {
     cursor: grabbing;
-    box-shadow: 0 18px 40px rgba(16,24,40,.18);
+    box-shadow: 0 18px 40px rgba(16, 24, 40, .18);
     border-color: var(--bs-primary, var(--primary, #0f6cbf));
     transform: scale(1.03);
 }
@@ -215,16 +217,25 @@
 }
 #mod-nct-slides .activity-block .slides-ans-block .slides-drop-block .slides-option i {
     background: var(--bs-success, var(--success, #16a34a));
-    box-shadow: 0 2px 6px rgba(16,24,40,.16);
+    box-shadow: 0 2px 6px rgba(16, 24, 40, .16);
 }
 
 /* Mobile: stack the question and answer columns */
 @media (max-width: 767.98px) {
-    #mod-nct-slides .activity-block .slides-ans-block { flex-direction: column; gap: 12px; }
+    #mod-nct-slides .activity-block .slides-ans-block {
+        flex-direction: column;
+        gap: 12px;
+    }
     #mod-nct-slides .activity-block .slides-ans-block .slides-drop-block,
-    #mod-nct-slides .activity-block .slides-ans-block .slides-drag-block { max-width: 100%; }
-    #mod-nct-slides .slide-matching-contents .drophome { min-width: 0; }
-    #mod-nct-slides .slide-matching-contents .draghome { padding: 14px; }
+    #mod-nct-slides .activity-block .slides-ans-block .slides-drag-block {
+        max-width: 100%;
+    }
+    #mod-nct-slides .slide-matching-contents .drophome {
+        min-width: 0;
+    }
+    #mod-nct-slides .slide-matching-contents .draghome {
+        padding: 14px;
+    }
 }
 
 /* No per-question background "shapes" — because a dragged answer can go into any
@@ -240,8 +251,12 @@
     margin: 0 !important;
     flex: 0 0 auto;
 }
-#mod-nct-slides .carousel-item.slide-matching .slide-listen-contents { gap: 10px; }
-#mod-nct-slides .carousel-item.slide-matching .activity-block { margin-bottom: 0; }
+#mod-nct-slides .carousel-item.slide-matching .slide-listen-contents {
+    gap: 10px;
+}
+#mod-nct-slides .carousel-item.slide-matching .activity-block {
+    margin-bottom: 0;
+}
 
 /* =====================================================================
    MATCHING v2 — two-column layout (question card + equal-size drop
@@ -289,7 +304,9 @@
     display: flex;
     align-items: stretch;
 }
-#mod-nct-slides .matching-v2 .matching-qrow .slides-ans-block { gap: 0; }
+#mod-nct-slides .matching-v2 .matching-qrow .slides-ans-block {
+    gap: 0;
+}
 #mod-nct-slides .matching-v2 .matching-qrow .slides-ans-block .slides-drop-block {
     max-width: none;
     width: 100%;
@@ -303,7 +320,7 @@
     border: 1px solid #e6e9f0;
     border-left: 4px solid var(--bs-primary, var(--primary, #4347cc));
     border-radius: 12px;
-    box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
     padding: 10px 14px;
     min-height: 54px;
     align-items: center;
@@ -322,7 +339,9 @@
     background: var(--bs-primary, var(--primary, #4347cc));
     border-radius: 50%;
 }
-#mod-nct-slides .matching-v2 .matching-qrow .matching-qtext { min-width: 0; }
+#mod-nct-slides .matching-v2 .matching-qrow .matching-qtext {
+    min-width: 0;
+}
 #mod-nct-slides .matching-v2 .matching-qrow .slides-que-block h4 {
     /* override the standalone premium card look — inside v2 it's plain row text */
     font-size: 14.5px;
@@ -350,7 +369,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    transition: border-color .18s cubic-bezier(.22,.68,.24,1), background-color .18s ease, box-shadow .18s ease;
+    transition: border-color .18s cubic-bezier(.22, .68, .24, 1), background-color .18s ease, box-shadow .18s ease;
 }
 #mod-nct-slides .matching-v2 .matching-qrow .drophome .drop.active {
     width: 100%;
@@ -374,7 +393,7 @@
 #mod-nct-slides .matching-v2 .matching-qrow .drophome:has(.valid-drag-over-drop),
 #mod-nct-slides .matching-v2 .matching-qrow .drophome .valid-drag-over-drop {
     border-color: var(--bs-primary, var(--primary, #4347cc)) !important;
-    background: rgba(67,71,204,.09) !important;
+    background: rgba(67, 71, 204, .09) !important;
     box-shadow: none;
 }
 /* Filled (correct answer placed): the rectangle turns success-green. */
@@ -383,7 +402,9 @@
     border-color: var(--bs-success, var(--success, #16a34a));
     background: linear-gradient(160deg, #eafaf0, #dcf5e5);
 }
-#mod-nct-slides .matching-v2 .matching-qrow .drophome:has(.draghome.placed) .drop.active::before { content: none; }
+#mod-nct-slides .matching-v2 .matching-qrow .drophome:has(.draghome.placed) .drop.active::before {
+    content: none;
+}
 #mod-nct-slides .matching-v2 .matching-qrow .drophome .draghome.placed {
     background: transparent;
     border: none;
@@ -413,7 +434,9 @@
 }
 /* Correct-answer tick sits neatly INSIDE the filled box (it was hanging off the right
    edge at right:-15px and getting clipped). */
-#mod-nct-slides .matching-v2 .slides-drop-block { position: relative; }
+#mod-nct-slides .matching-v2 .slides-drop-block {
+    position: relative;
+}
 #mod-nct-slides .matching-v2 .slides-drop-block .slides-option {
     position: absolute;
     right: 10px;
@@ -487,7 +510,7 @@
     border: 1px solid #e6e9f0;
     border-top: 3px solid var(--bs-primary, var(--primary, #4347cc));
     border-radius: 12px;
-    box-shadow: 0 6px 16px rgba(16,24,40,.08), 0 2px 6px rgba(16,24,40,.05);
+    box-shadow: 0 6px 16px rgba(16, 24, 40, .08), 0 2px 6px rgba(16, 24, 40, .05);
     padding: 12px 24px;
     font-size: 14px;
     font-weight: 600;
@@ -519,7 +542,7 @@
     line-height: 1.4 !important;
     border-radius: 12px !important;
     white-space: normal !important;
-    box-shadow: 0 18px 40px rgba(16,24,40,.22) !important;
+    box-shadow: 0 18px 40px rgba(16, 24, 40, .22) !important;
     background: #fff !important;
     box-sizing: border-box !important;
     z-index: 99999 !important;   /* stay ABOVE the drop targets while dragging */
@@ -528,38 +551,55 @@
    plays). A wrong answer that bounces back home is mv2-active but NOT mv2-flyin, so it just
    slides back to centre instead of flying in from the right like a new answer. */
 #mod-nct-slides .matching-v2 .matching-answer-stage .draghome.mv2-flyin {
-    animation: mv2flyin .5s cubic-bezier(.22,.68,.24,1) both;
+    animation: mv2flyin .5s cubic-bezier(.22, .68, .24, 1) both;
 }
+
 @keyframes mv2flyin {
     /* Small, contained slide-in from the right (was 340px, which overflowed and forced the
        stage-clip that then hid the dragged chip). 60px reads as a slide without overflowing. */
-    from { opacity: 0; transform: translateX(60px) scale(.98); }
-    to   { opacity: 1; transform: none; }
+    from {
+        opacity: 0;
+        transform: translateX(60px) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
 }
 /* Tap-and-tap: selected chip gets a ring; empty boxes invite a tap. */
 #mod-nct-slides .matching-v2 .matching-answer-stage .draghome.mv2-tapselected {
-    outline: 3px solid rgba(67,71,204,.4);
+    outline: 3px solid rgba(67, 71, 204, .4);
     outline-offset: 2px;
     border-color: var(--bs-primary, var(--primary, #4347cc));
 }
 #mod-nct-slides .matching-v2.matching-tapping .matching-qrow .drophome:not(:has(.draghome.placed)) {
     cursor: pointer;
     border-color: var(--bs-primary, var(--primary, #4347cc));
-    background: rgba(67,71,204,.05);
+    background: rgba(67, 71, 204, .05);
 }
 
 /* Reduced motion: skip the fly-in translate. */
 @media (prefers-reduced-motion: reduce) {
-    #mod-nct-slides .matching-v2 .matching-answer-stage .draghome.mv2-active { animation: none; }
+    #mod-nct-slides .matching-v2 .matching-answer-stage .draghome.mv2-active {
+        animation: none;
+    }
 }
 
 /* Mobile: keep question + box side by side but a touch more compact. */
 @media (max-width: 767.98px) {
-    #mod-nct-slides .matching-v2 .matching-qrow.activity-block { gap: 10px; }
+    #mod-nct-slides .matching-v2 .matching-qrow.activity-block {
+        gap: 10px;
+    }
     #mod-nct-slides .matching-v2 .matching-qrow .slides-que-block,
-    #mod-nct-slides .matching-v2 .matching-qrow .drophome { min-height: 56px; }
-    #mod-nct-slides .matching-v2 .matching-qrow .slides-que-block h4 { font-size: 13.5px; }
-    #mod-nct-slides .matching-v2 .matching-answer-stage .draghome { max-width: 92%; }
+    #mod-nct-slides .matching-v2 .matching-qrow .drophome {
+        min-height: 56px;
+    }
+    #mod-nct-slides .matching-v2 .matching-qrow .slides-que-block h4 {
+        font-size: 13.5px;
+    }
+    #mod-nct-slides .matching-v2 .matching-answer-stage .draghome {
+        max-width: 92%;
+    }
 }
 
 /* =====================================================================

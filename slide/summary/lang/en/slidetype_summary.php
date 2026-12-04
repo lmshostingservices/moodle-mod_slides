@@ -17,18 +17,16 @@
 /**
  * mod_slides file.
  *
- * @package    mod_slides
+ * @package    slidetype_summary
  * @copyright  2026 LMS-Labs
- * @license    http://www.gnu.org/licenses/gpl-3.0.html GNU GPL v3 or later
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-$string['pluginname'] = 'Summary - slide';
-$string['slidedescription'] = 'Summary slide for the slides module';
-$string['contentimage'] = 'Content image ';
-$string['contentimageheight'] = 'Content image height';
 $string['content'] = 'Content';
+$string['contentheader'] = 'Content';
 $string['contentimage'] = 'Content image';
 $string['contentimageheight'] = 'Content image height';
+$string['pluginname'] = 'Summary - slide';
+$string['slidedescription'] = 'Summary slide for the slides module';
 $string['summarycount'] = 'No of summary content';
 $string['updatesummarycount'] = 'Summary';
-$string['contentheader'] = 'Content';

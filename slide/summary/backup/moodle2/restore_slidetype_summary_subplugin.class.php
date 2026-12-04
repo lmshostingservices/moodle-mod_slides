@@ -17,7 +17,7 @@
 /**
  * This file contains the restore code for the slidetype_summary plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_summary
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  2026 LMS-Labs
  */
@@ -34,7 +34,7 @@ class restore_slidetype_summary_subplugin extends restore_subplugin {
      */
     protected function define_slides_subplugin_structure() {
 
-        $paths = array();
+        $paths = [];
 
         $slide = $this->get_namefor('instance');
         // We used get_recommended_name() so this works.
@@ -59,7 +59,7 @@ class restore_slidetype_summary_subplugin extends restore_subplugin {
 
         $newid = $DB->insert_record('slidetype_summary', $data);
 
-        $this->set_mapping('slidetype_summary_'.$oldid, $oldslideinstanceid, $newid);
+        $this->set_mapping('slidetype_summary_' . $oldid, $oldslideinstanceid, $newid);
 
         $files = mod_slides\helper::backup_get_relatedfiles('summary');
 
