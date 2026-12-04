@@ -22,7 +22,7 @@ use stdClass;
 /**
  * Slide class.
  *
- * @package    mod_slides
+ * @package    slidetype_summary
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -126,7 +126,7 @@ class slide extends \mod_slides\slidetype implements \mod_slides\dynamicsplit_in
      * This slide doesn't supports the custom table.
      *
      * @return bool
-     * @package    mod_slides
+     * @package    slidetype_summary
      * @copyright  2026 LMS-Labs
      * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
      */

@@ -19,7 +19,7 @@ namespace slidetype_video;
 /**
  * Slideform class.
  *
- * @package    mod_slides
+ * @package    slidetype_video
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -71,7 +71,7 @@ class slideform extends \mod_slides\form\general_slide_form {
      * @param int $durationcount Number of listen options need to include in the form.
      *
      * @return void
-     * @package    mod_slides
+     * @package    slidetype_video
      * @copyright  2026 LMS-Labs
      * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
      */

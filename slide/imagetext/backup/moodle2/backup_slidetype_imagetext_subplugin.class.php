@@ -17,7 +17,7 @@
 /**
  * This file contains the backup code for the slidetype_imagetext plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_imagetext
  * @copyright  2024 National Corporate Training Pty Ltd (https://nct.net.au/) <believe@nct.net.au>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

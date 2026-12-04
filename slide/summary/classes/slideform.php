@@ -19,7 +19,7 @@ namespace slidetype_summary;
 /**
  * Slideform class.
  *
- * @package    mod_slides
+ * @package    slidetype_summary
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -65,7 +65,7 @@ class slideform extends \mod_slides\form\general_slide_form {
      * Definied the summary form fields to attach with form after the forms are defined,
      *
      * @return void
-     * @package    mod_slides
+     * @package    slidetype_summary
      * @copyright  2026 LMS-Labs
      * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
      */

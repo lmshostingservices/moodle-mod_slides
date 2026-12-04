@@ -20,7 +20,7 @@ use mod_slides\slideinstance as Mod_slidesSlideinstance;
 
 /**
  * Slide.
- * @package    mod_slides
+ * @package    slidetype_video
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

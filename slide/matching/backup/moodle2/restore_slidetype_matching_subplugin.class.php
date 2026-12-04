@@ -17,7 +17,7 @@
 /**
  * This file contains the restore code for the slidetype_matching plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_matching
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  2026 LMS-Labs
  */

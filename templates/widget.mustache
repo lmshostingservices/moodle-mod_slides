@@ -82,6 +82,7 @@
 </div>
 
 {{#js}}
+/* global $ */
 require(['jquery'], function() {
     setTimeout(() => document.body.classList.remove("nctslidesview-onloading"), 1000);
 
@@ -102,22 +103,40 @@ require(['jquery'], function() {
     // advancing). Pausing strictly on `slid` means a vetoed click leaves the video playing.
     (function() {
         var $c = $('#nct-slides-carousel');
-        if (!$c.length) { return; }
+        if (!$c.length) {
+            return;
+        }
         var carousel = $c[0];
         function pauseAllVideos() {
             // Video.js players (this is what actually controls the YouTube tech).
             try {
                 if (window.videojs && window.videojs.getAllPlayers) {
-                    window.videojs.getAllPlayers().forEach(function(p) { try { p.pause(); } catch (e) {} });
+                    window.videojs.getAllPlayers().forEach(function(p) {
+                        try {
+                            p.pause();
+                        } catch (e) {
+                            // Ignore players that cannot pause.
+                        }
+                    });
                 }
-            } catch (e) {}
-            carousel.querySelectorAll('video').forEach(function(v) { try { v.pause(); } catch (e) {} });
+            } catch (e) {
+                // Ignore: Video.js is optional.
+            }
+            carousel.querySelectorAll('video').forEach(function(v) {
+                try {
+                    v.pause();
+                } catch (e) {
+                    // Ignore videos that cannot pause.
+                }
+            });
             carousel.querySelectorAll('iframe').forEach(function(f) {
                 if (/youtube|vimeo/i.test(f.src || '')) {
                     try {
                         f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-                        f.contentWindow.postMessage('{"method":"pause"}', '*'); // vimeo
-                    } catch (e) {}
+                        f.contentWindow.postMessage('{"method":"pause"}', '*'); // Vimeo.
+                    } catch (e) {
+                        // Ignore cross-origin frames that refuse the message.
+                    }
                 }
             });
         }
@@ -129,9 +148,13 @@ require(['jquery'], function() {
     // and drag-drop coordinates stay correct (no CSS transform scaling).
     (function() {
         var view = document.getElementById('mod-nct-slides');
-        if (!view) { return; }
+        if (!view) {
+            return;
+        }
         var btn = view.querySelector('.slides-fullscreen-toggle');
-        if (!btn) { return; }
+        if (!btn) {
+            return;
+        }
 
         var requestFs = view.requestFullscreen || view.webkitRequestFullscreen || view.msRequestFullscreen;
         var exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
@@ -143,7 +166,9 @@ require(['jquery'], function() {
             var active = fsElement() === view || view.classList.contains('slides-fullscreen-fallback');
             view.classList.toggle('slides-fullscreen', !!active);
             var icon = btn.querySelector('i');
-            if (icon) { icon.className = active ? 'fa fa-compress' : 'fa fa-expand'; }
+            if (icon) {
+                icon.className = active ? 'fa fa-compress' : 'fa fa-expand';
+            }
         }
 
         btn.addEventListener('click', function() {
@@ -152,7 +177,12 @@ require(['jquery'], function() {
                 if (requestFs) {
                     try {
                         var p = requestFs.call(view);
-                        if (p && p.catch) { p.catch(function() { view.classList.add('slides-fullscreen-fallback'); sync(); }); }
+                        if (p && p.catch) {
+                            p.catch(function() {
+                                view.classList.add('slides-fullscreen-fallback');
+                                sync();
+                            });
+                        }
                     } catch (e) {
                         view.classList.add('slides-fullscreen-fallback');
                     }
@@ -181,5 +211,5 @@ require(['jquery'], function() {
         document.addEventListener('webkitfullscreenchange', sync);
         document.addEventListener('msfullscreenchange', sync);
     })();
-})
+});
 {{/js}}

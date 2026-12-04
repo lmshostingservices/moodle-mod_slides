@@ -23,7 +23,7 @@ use stdClass;
 /**
  * Slideinstance class.
  *
- * @package    mod_slides
+ * @package    slidetype_summary
  * @copyright  2026 LMS-Labs
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -36,7 +36,7 @@ class slideinstance extends \mod_slides\slideinstance {
 
     /**
      * Display the content image in left side.
-     * @package    mod_slides
+     * @package    slidetype_summary
      * @copyright  2026 LMS-Labs
      * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
      */

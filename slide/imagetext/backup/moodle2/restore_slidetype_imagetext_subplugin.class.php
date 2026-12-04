@@ -17,7 +17,7 @@
 /**
  * This file contains the restore code for the feedback_file plugin.
  *
- * @package    mod_slides
+ * @package    slidetype_imagetext
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @copyright  2026 LMS-Labs
  */
