@@ -439,11 +439,8 @@ li[data-action="move"] i {
     background: #eef1f6;
     color: var(--kc-ink);
     box-shadow: var(--kc-shadow-sm);
-    transition:
-        transform .2s var(--kc-ease),
-        box-shadow .2s var(--kc-ease),
-        background-color .2s var(--kc-ease),
-        color .2s var(--kc-ease);
+    /* stylelint-disable-next-line max-line-length */
+    transition: transform .2s var(--kc-ease), box-shadow .2s var(--kc-ease), background-color .2s var(--kc-ease), color .2s var(--kc-ease);
 }
 .nct-slides-view-content .nctslides-content-wrapper .slides-navigation.forcenext-button .carousel-control a:hover {
     transform: translateY(-2px);
