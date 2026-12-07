@@ -3,6 +3,10 @@
 All notable changes to the Slides activity module. Versions use Moodle's
 10-digit `YYYYMMDDXX` format.
 
+## 2026120702 (v1.6.17) - 2026-12-07
+
+- Store release of the 1.6.16 fixes. 1.6.16 was tagged on GitHub but never reached the lms-labs.com store, so it is released again under a new number with no code change. Nothing to do after upgrading.
+
 ## 2026120701 (v1.6.16) - 2026-12-07
 
 - Fixed: on Moodle 5.2 and 5.3 the "Add slide" button in the slide editor did nothing, because the
