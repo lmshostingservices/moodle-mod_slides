@@ -3,6 +3,15 @@
 All notable changes to the Slides activity module. Versions use Moodle's
 10-digit `YYYYMMDDXX` format.
 
+## 2026120701 (v1.6.16) - 2026-12-07
+
+- Fixed: on Moodle 5.2 and 5.3 the "Add slide" button in the slide editor did nothing, because the
+  editor used a Moodle JavaScript module (core/modal_factory) that Moodle 5.2 removed. It now uses
+  core/modal, and only falls back to the old module on Moodle 4.0 to 4.2.
+- Fixed: on some sites (seen on Moodle 4.5) "Add slide" failed with a JavaScript error because the
+  editor read the activity id before the page had provided it. It now uses the id the page passes in.
+- Supported Moodle versions now include 5.3. Nothing for site administrators to do.
+
 ## 2026120700 (v1.6.15) - 2026-12-07
 
 - Fixed: lms-labs.com refused to serve the 1.6.14 download (HTTP 409), so Moodle sites could not

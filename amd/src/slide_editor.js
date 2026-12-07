@@ -1,9 +1,6 @@
-define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
+define(['jquery', 'core/modal', 'core/modal_events', 'core/str',
     'core/fragment', 'core/templates', 'core/notification', 'core/loadingicon', 'core/sortable_list'],
     function($, Modal, ModalEvents, Str, Fragment, Templates, Notification, LoadingIcon, SortableList) {
-
-    /* global slides */
-    var slidesData = typeof slides !== 'undefined' ? slides : {};
 
     let contextID;
 
@@ -243,14 +240,29 @@ define(['jquery', 'core/modal_factory', 'core/modal_events', 'core/str',
     // eslint-disable-next-line no-unused-vars
     const showAddSlideModal = (position = "bottom", chapter = 0) => {
 
-        var params = {cmid: slidesData.cm.id};
+        var params = {cmid: cmID};
 
-        return Modal.create({
-            type: Modal.TYPE,
+        const config = {
             title: Str.get_string('addslide', 'slides'),
             body: Fragment.loadFragment('mod_slides', 'get_slides_list', contextID, params),
             large: false,
-        }).then(modal => {
+        };
+
+        // Moodle 4.3 and later create modals with core/modal. Moodle 5.2 removed core/modal_factory,
+        // so it is only loaded on older sites where Modal.create does not exist yet.
+        let created;
+        if (typeof Modal.create === 'function') {
+            created = Modal.create(config);
+        } else {
+            created = new Promise((resolve, reject) => {
+                require(['core/modal_factory'], (ModalFactory) => {
+                    config.type = ModalFactory.types.DEFAULT;
+                    ModalFactory.create(config).then(resolve).catch(reject);
+                }, reject);
+            });
+        }
+
+        return created.then(modal => {
             modal.getRoot().on(ModalEvents.bodyRendered, function() {
                 modal.getRoot().get(0).querySelectorAll(SELECTORS.slideItem).forEach((e) => {
                     e.addEventListener('click', function(e) {
