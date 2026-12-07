@@ -3,6 +3,12 @@
 All notable changes to the Slides activity module. Versions use Moodle's
 10-digit `YYYYMMDDXX` format.
 
+## 2026120700 (v1.6.15) - 2026-12-07
+
+- Fixed: lms-labs.com refused to serve the 1.6.14 download (HTTP 409), so Moodle sites could not
+  upgrade. The slide types inside the plugin still carried the 1.6.13 release label; they now
+  carry 1.6.15. No change to how the activity works.
+
 ## 2026112400 (v1.6.14) - 2026-11-24
 - Fixed: adding or editing the activity failed on Moodle 4.0 to 4.2 with "Call to undefined method ... get_suffix()". The completion settings now use the 4.3+ field suffix only where Moodle has it.
 - Fixed: Moodle 5.x showed "No subplugintypes defined ... Falling back to deprecated plugintypes value" (MDL-83705) on every upgrade, cron run and CLI command. db/subplugins.json now declares subplugintypes, and keeps plugintypes for Moodle 4.x.
