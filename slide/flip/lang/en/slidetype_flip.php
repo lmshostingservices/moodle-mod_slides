@@ -40,5 +40,6 @@ $string['flipfrontimage'] = 'Front image (optional)';
 $string['flipscount'] = 'Flips count';
 $string['flipsectionheader'] = 'Flip section header';
 $string['pluginname'] = 'Flip - slide';
+$string['privacy:metadata'] = 'The flip slide type does not store any personal data. Learner progress through slides is stored by the Slides activity.';
 $string['slidedescription'] = 'Flip slide for the slides module';
 $string['updateflipscount'] = 'Update flips count';

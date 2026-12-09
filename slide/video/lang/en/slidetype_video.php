@@ -25,4 +25,5 @@
 $string['forceend'] = 'Complete video';
 $string['listenaudio'] = 'Background audio';
 $string['pluginname'] = 'Video - slide';
+$string['privacy:metadata'] = 'The video slide type does not store any personal data. Learner progress through slides is stored by the Slides activity.';
 $string['slidedescription'] = 'Video slide for the slides module';

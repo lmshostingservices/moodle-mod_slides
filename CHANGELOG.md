@@ -3,6 +3,13 @@
 All notable changes to the Slides activity module. Versions use Moodle's
 10-digit `YYYYMMDDXX` format.
 
+## 2026120900 (v1.6.18) - 2026-12-09
+
+### Fixed
+- Privacy: learner progress (per activity and per slide) is now declared, exported and deleted through Moodle's privacy tools. Before, the plugin wrongly said it stored no personal data. Google Fonts loading for teacher-chosen fonts is declared as an outside service.
+- Each slide type now has its own privacy declaration (they store slide content only).
+- Removed two unused templates that referred to a different plugin (mod_ncttabs).
+
 ## 2026120702 (v1.6.17) - 2026-12-07
 
 - Store release of the 1.6.16 fixes. 1.6.16 was tagged on GitHub but never reached the lms-labs.com store, so it is released again under a new number with no code change. Nothing to do after upgrading.

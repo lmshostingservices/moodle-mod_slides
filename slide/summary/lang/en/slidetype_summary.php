@@ -27,6 +27,7 @@ $string['contentheader'] = 'Content';
 $string['contentimage'] = 'Content image';
 $string['contentimageheight'] = 'Content image height';
 $string['pluginname'] = 'Summary - slide';
+$string['privacy:metadata'] = 'The summary slide type does not store any personal data. Learner progress through slides is stored by the Slides activity.';
 $string['slidedescription'] = 'Summary slide for the slides module';
 $string['summarycount'] = 'No of summary content';
 $string['updatesummarycount'] = 'Summary';
