@@ -23,4 +23,5 @@
  */
 
 $string['pluginname'] = 'Introduction - slide';
+$string['privacy:metadata'] = 'The introduction slide type does not store any personal data. Learner progress through slides is stored by the Slides activity.';
 $string['slidedescription'] = 'Introduction slide for the slides module';

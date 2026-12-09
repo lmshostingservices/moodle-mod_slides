@@ -28,5 +28,6 @@ $string['contentimageheight'] = 'Content image height';
 $string['imagedirection'] = 'Content image direction';
 $string['left'] = 'Left';
 $string['pluginname'] = 'Imagetext - slide';
+$string['privacy:metadata'] = 'The imagetext slide type does not store any personal data. Learner progress through slides is stored by the Slides activity.';
 $string['right'] = 'Right';
 $string['slidedescription'] = 'Imagetext slide for the slides module';

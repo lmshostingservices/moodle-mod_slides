@@ -28,5 +28,6 @@ $string['contentheader'] = 'Content header';
 $string['matchingscount'] = 'Matchings count';
 $string['matchingsectionheader'] = 'Matching section header';
 $string['pluginname'] = 'Matching - slide';
+$string['privacy:metadata'] = 'The matching slide type does not store any personal data. Learner progress through slides is stored by the Slides activity.';
 $string['slidedescription'] = 'Matching slide for the slides module';
 $string['updatematchingscount'] = 'Update matchings count';

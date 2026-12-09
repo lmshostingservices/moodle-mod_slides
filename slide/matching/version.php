@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'slidetype_matching';
-$plugin->version      = 2026110100;
-$plugin->release      = '1.6.17';
+$plugin->version      = 2026120900;
+$plugin->release      = '1.6.18';
 $plugin->requires     = 2022041900; // Moodle 4.0+.
 $plugin->maturity     = MATURITY_STABLE;
 $plugin->dependencies = ['mod_slides' => 2026110100];
