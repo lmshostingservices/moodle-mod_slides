@@ -54,10 +54,7 @@ class slideform extends \mod_slides\form\general_slide_form {
             'class' => 'd-none',
         ]);
 
-        $PAGE->requires->js_amd_inline("
-            document.querySelector('select[name=\"additional[matchingcount]\"]') !== null ? " .
-                "document.querySelector('select[name=\"additional[matchingcount]\"]')
-                .onchange = (e) => document.querySelector('input[name=updatematchingcount]').click() : ''; ");
+        $PAGE->requires->js_call_amd('mod_slides/countselect', 'init', ['additional[matchingcount]', 'updatematchingcount']);
 
         $mform->addElement('static', 'contentsection', '');
     }

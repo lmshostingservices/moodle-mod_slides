@@ -162,27 +162,7 @@ class slide_editor extends widget {
      * @return string HTML of the slides list.
      */
     public static function get_slides_list(int $cmid) {
-
-        $plugins = \core_plugin_manager::instance()->get_installed_plugins('slidetype');
-
-        $li = [];
-        foreach ($plugins as $plugin => $version) {
-            $slideobj = self::get_slide($plugin, $cmid);
-            if (!$slideobj->supports_multiple_instance()) {
-                continue;
-            }
-            $info = $slideobj->info();
-            $description = html_writer::span($info->description, 'slide-description');
-            $name = html_writer::span($info->name, 'slide-name');
-
-            $li[] = html_writer::tag(
-                'li',
-                $info->icon . $name . $description,
-                ['data-slide' => $info->shortname, 'class' => 'slide-item']
-            );
-        }
-
-        return html_writer::tag('ul', implode('', $li), ['class' => 'slides-list']);
+        return helper::get_slides_list($cmid);
     }
 
 

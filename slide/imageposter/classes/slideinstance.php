@@ -24,7 +24,6 @@
 
 namespace slidetype_imageposter;
 
-use html_writer;
 use mod_slides\slide_editor;
 use renderer_base;
 use stdClass;
@@ -90,11 +89,11 @@ class slideinstance extends \mod_slides\slideinstance {
         $viewedindex = $completed ? self::COMPLETION_COUNT : $viewedindex;
 
         // Image block.
-        $content = html_writer::start_div('img-block');
-        $content .= html_writer::img($this->slidedata->posterimage, $this->slidedata->name, [
-            'class' => 'd-block w-100',
+        $content = $OUTPUT->render_from_template('mod_slides/media_block', [
+            'image' => true,
+            'src' => $this->slidedata->posterimage,
+            'alt' => $this->slidedata->name,
         ]);
-        $content .= html_writer::end_div();
 
         $index = 1;
         $content = (object) [

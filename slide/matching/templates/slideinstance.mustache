@@ -73,7 +73,7 @@
             {{! ------------------------------------------------------------------ }}
             {{^completed}}
             <div class="matching-answer-stage">
-                <div class="matching-stage-hint">Drag or tap an answer into its matching box</div>
+                <div class="matching-stage-hint">{{#str}}stagehint, slidetype_matching{{/str}}</div>
                 <div class="slides-drag-block draggrouphomes1 group1">
                     {{#contentitems}}
                     <span class="draghome choice{{contentitemindex}} group1 mv2-pending" data-answercontentid="{{answercontentid}}">{{{answer}}}</span>

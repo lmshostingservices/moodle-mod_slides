@@ -32,9 +32,16 @@ $cmid = required_param('cmid', PARAM_INT); // Course module id.
 // Looking for the action to perform for this instance, by default this is edit.
 $action = optional_param('action', '', PARAM_ALPHA);
 
+[$course, $cm] = get_course_and_cm_from_cmid($cmid, 'slides');
+$context = context_module::instance($cm->id);
+
+require_login($course, true, $cm);
+require_sesskey();
+require_capability('mod/slides:viewslideeditor', $context);
+
 if (!empty($id)) {
     // Verify the existence fo the isntance.
-    $sliderecord = $DB->get_record("slides_slide", ['id' => $id]);
+    $sliderecord = $DB->get_record("slides_slide", ['id' => $id, 'slidesid' => $cm->instance]);
     if (!$sliderecord) {
         throw new moodle_exception('invaildrecord', 'mod_slides');
     }
@@ -50,16 +57,7 @@ if (!in_array($slidetype, $slides)) {
     throw new moodle_exception('invaildslide', 'mod_slides');
 }
 
- [$course, $cm] = get_course_and_cm_from_cmid($cmid, 'slides');
-$context = context_module::instance($cm->id);
-
-$slidetypeobj = mod_slides\slide_editor::get_slide($slidetype, $cmid);
-
-require_login($course, true, $cm);
-
-require_sesskey();
-
-require_capability('mod/slides:viewslideeditor', $context);
+$slidetypeobj = mod_slides\slide_editor::get_slide($slidetype, $cm->id);
 
 if ($action == 'duplicate') {
     $result = $slidetypeobj->duplicate_slide($id, [
@@ -107,6 +105,8 @@ if ($mform->is_cancelled()) {
     $formdata->slidetype = $slidetype;
     $formdata->contextid = $context->id;
     $formdata->instanceid = isset($sliderecord) ? $sliderecord->id : 0;
+    // The slide being saved is always the one checked above, never an id posted by the form.
+    $formdata->slideinstanceid = $formdata->instanceid;
     $formdata->slidesid = $cm->instance;
     $formdata->slidetypeid = 1;
 

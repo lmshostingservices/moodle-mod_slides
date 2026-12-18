@@ -24,7 +24,6 @@
 
 namespace slidetype_video;
 
-use html_writer;
 use media_videojs_plugin;
 use mod_slides\slide_editor;
 use moodle_url;
@@ -89,20 +88,12 @@ class slideinstance extends \mod_slides\slideinstance {
         $viewedindex = $completed ? self::COMPLETION_COUNT : $viewedindex;
 
         // Image block.
-        $videoembed = html_writer::start_div('video-block', ['width' => '100%;']);
-        if (!empty($this->slidedata->additional['videourl'])) {
-            $controls = ['controls' => 'controls', 'width' => '1800', 'id' => 'video-element-' . $data->id];
-            if (!empty($this->slidedata->additional['mute'])) {
-                $controls['muted'] = true;
-            }
-
-            $videoembed .= html_writer::tag(
-                'video',
-                html_writer::empty_tag('source', ['src' => $this->slidedata->additional['videourl']]),
-                $controls
-            );
-        }
-        $videoembed .= html_writer::end_div();
+        $videoembed = $OUTPUT->render_from_template('mod_slides/media_block', [
+            'video' => true,
+            'src' => $this->slidedata->additional['videourl'] ?? '',
+            'id' => 'video-element-' . $data->id,
+            'muted' => !empty($this->slidedata->additional['mute']),
+        ]);
 
         $index = 1;
         $content = (object) [

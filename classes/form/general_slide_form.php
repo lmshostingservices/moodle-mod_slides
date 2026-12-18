@@ -28,7 +28,6 @@ defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->libdir . '/filelib.php');
 
-use curl;
 use stdClass;
 use html_writer;
 use mod_slides\editor;
@@ -420,29 +419,34 @@ abstract class general_slide_form extends \moodleform {
     }
 
     /**
-     * GEt the google web fonts list from json.
+     * Get the list of Google font names a teacher can pick.
+     *
+     * The list ships with the plugin (fonts/googlefonts.json), so building the form
+     * makes no outside request. Only the font a teacher picks is later loaded by the
+     * learner's browser from Google Fonts (declared in the privacy provider).
      *
      * @return array
      */
     protected function get_google_webfonts() {
+        global $CFG;
 
         $cache = cache::make('mod_slides', 'webfonts');
-
-        if ($fonts = $cache->get('fonts')) {
+        if ($fonts = $cache->get('fontlist')) {
             return $fonts;
-        } else {
-            $curl = new curl();
-            $jsonlist = $curl->get('https://raw.githubusercontent.com/jonathantneal/google-fonts-complete/master/' .
-                'google-fonts.json');
-            if (!empty($jsonlist)) {
-                $data = json_decode($jsonlist, true);
-                $font = array_keys($data);
-                $fonts = array_combine($font, $font);
-                $cache->set('fonts', $fonts);
-            }
         }
 
-        return $fonts ?? [];
+        $fonts = [];
+        $file = $CFG->dirroot . '/mod/slides/fonts/googlefonts.json';
+        if (is_readable($file)) {
+            $names = json_decode(file_get_contents($file), true);
+            if (is_array($names)) {
+                $names = array_map(fn($name) => clean_param($name, PARAM_TEXT), $names);
+                $fonts = array_combine($names, $names);
+            }
+        }
+        $cache->set('fontlist', $fonts);
+
+        return $fonts;
     }
 
     /**

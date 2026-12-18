@@ -50,10 +50,7 @@ class slideform extends \mod_slides\form\general_slide_form {
             'class' => 'd-none',
         ]);
 
-        $PAGE->requires->js_amd_inline("
-            document.querySelector('select[name=\"additional[flipscount]\"]') !== null ? " .
-                "document.querySelector('select[name=\"additional[flipscount]\"]')
-                .onchange = (e) => document.querySelector('input[name=updateflipscount]').click() : ''; ");
+        $PAGE->requires->js_call_amd('mod_slides/countselect', 'init', ['additional[flipscount]', 'updateflipscount']);
 
         $mform->addElement('static', 'contentsection', '');
     }
