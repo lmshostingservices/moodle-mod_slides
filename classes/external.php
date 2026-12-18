@@ -45,30 +45,32 @@ class external extends \core_external\external_api {
     public static function update_fontsize_parameters() {
 
         return new external_function_parameters([
-            'instanceid' => new external_value(PARAM_INT, 'ID of the tabs instance table', VALUE_REQUIRED),
-            'normalsize' => new external_value(PARAM_FLOAT, 'Size of the content', VALUE_REQUIRED),
-            'completionsize' => new external_value(PARAM_FLOAT, 'Size of the content on completion', VALUE_REQUIRED),
+            'instanceid' => new external_value(PARAM_INT, 'ID of the Slides activity instance', VALUE_REQUIRED),
+            'slideinstanceid' => new external_value(PARAM_INT, 'ID of the slide in that activity', VALUE_REQUIRED),
+            'contentsize' => new external_value(PARAM_FLOAT, 'Size of the content', VALUE_REQUIRED),
         ]);
     }
 
     /**
      * Update the font size.
      *
-     * @param int $instanceid
-     * @param float $slideinstanceid
+     * @param int $instanceid Slides activity instance id.
+     * @param int $slideinstanceid Slide id, must belong to that activity.
      * @param float $contentsize
      *
      * @return bool
      */
-    public static function update_fontsize(int $instanceid, float $slideinstanceid, float $contentsize) {
+    public static function update_fontsize($instanceid, $slideinstanceid, $contentsize) {
         global $DB;
 
         $params = self::validate_parameters(self::update_fontsize_parameters(), [
             'instanceid' => $instanceid,
-            'normalsize' => $slideinstanceid,
-            'completionsize' => $contentsize,
+            'slideinstanceid' => $slideinstanceid,
+            'contentsize' => $contentsize,
         ]);
         $instanceid = $params['instanceid'];
+        $slideinstanceid = $params['slideinstanceid'];
+        $contentsize = $params['contentsize'];
 
         if (!$record = $DB->get_record('slides', ['id' => $instanceid])) {
             return false;
@@ -79,6 +81,9 @@ class external extends \core_external\external_api {
         $context = \context_module::instance($cm->id);
         self::validate_context($context);
         require_capability('mod/slides:view', $context);
+
+        // Only slides of this activity can be changed.
+        $slide = helper::require_slide_in_activity($slideinstanceid, $cm->instance);
 
         if (!$record->autotextsize) {
             return false;
@@ -93,7 +98,7 @@ class external extends \core_external\external_api {
             'slides_options',
             'autofontsize',
             $contentsize,
-            ['slideinstanceid' => (int) $slideinstanceid]
+            ['slideinstanceid' => (int) $slide->id]
         );
     }
 
@@ -149,12 +154,18 @@ class external extends \core_external\external_api {
         self::validate_context($context);
         require_capability('mod/slides:view', $context);
 
+        // The slide must belong to this activity and be visible to learners.
+        $slide = helper::require_slide_in_activity($params['slideinstanceid'], $cm->instance);
+        if ($slide->status != slideinstance::STATUS_ENABLE) {
+            throw new moodle_exception('slidenotinactivity', 'mod_slides');
+        }
+
         // Get the slide type and the related slideinstance.
-        $slidetype = helper::get_slide($slidetype, $cmid);
-        $slideinstance = $slidetype->get_instance($slideinstanceid);
+        $slidetype = helper::get_slide($slide->slidetype, $cm->id);
+        $slideinstance = $slidetype->get_instance($slide->id);
 
         // Store the completion for the item.
-        $result = $slideinstance->update_slide_content_viewed($slideinstanceid, $USER->id, $listenitem);
+        $result = $slideinstance->update_slide_content_viewed($slide->id, $USER->id, $params['listenitem']);
 
         // Update the module slides completion.
         helper::update_slides_completion($slideinstance->slidesid);

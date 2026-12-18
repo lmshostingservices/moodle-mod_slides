@@ -317,8 +317,7 @@ abstract class slidetype implements \renderable, slidetype_interface, \templatab
         global $DB;
 
         if (empty($data->slidesid) || empty($data->slidetype)) {
-            // Future improvement: Add string.
-            throw new moodle_exception('invalideslideparentorslidetype', 'slides');
+            throw new moodle_exception('invalideslideparentorslidetype', 'mod_slides');
         }
 
         // Change the array to json.
@@ -432,7 +431,7 @@ abstract class slidetype implements \renderable, slidetype_interface, \templatab
             $slideinstanceid = $this->manage_slide_instance($data);
 
             if (empty($slideinstanceid)) {
-                throw new moodle_exception('slideinstancenotcreated', 'slides');
+                throw new moodle_exception('slideinstancenotcreated', 'mod_slides');
             }
 
             // Setup instanceid if the slide is not inserted before.
@@ -631,7 +630,7 @@ abstract class slidetype implements \renderable, slidetype_interface, \templatab
         } catch (\Exception $e) {
             // Extra cleanup steps.
             // $transaction->rollback($e); // Rethrows exception.
-            throw new \moodle_exception('chapternotdeleted', 'element_chapter');
+            throw new \moodle_exception('slidenotdeleted', 'mod_slides');
         }
     }
 

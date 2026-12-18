@@ -49,7 +49,7 @@ class autosplit_form extends \moodleform {
         $mform->setType('id', PARAM_INT);
 
         $slides = self::get_slides_list($cmid);
-        $mform->addElement('select', 'slide', 'Slide to auto split', $slides);
+        $mform->addElement('select', 'slide', get_string('slidetoautosplit', 'mod_slides'), $slides);
 
         // ...Auto split content and audio section.
         $mform->addElement('header', 'autosplit', get_string('autosplit', 'mod_slides'));

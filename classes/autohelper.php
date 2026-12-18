@@ -524,7 +524,7 @@ class autohelper {
 
         $installed = false;
         if (function_exists('shell_exec')) {
-            $output = @shell_exec($ffmpegpath . ' -version 2>&1');
+            $output = @shell_exec(escapeshellarg($ffmpegpath) . ' -version 2>&1');
             $installed = ($output && strpos($output, 'ffmpeg version') !== false);
         }
 
@@ -533,7 +533,7 @@ class autohelper {
     }
 
     /**
-     * Get the FFMpeg path from the config.
+     * Get the FFMpeg program path from the config (not escaped: escape it before running).
      *
      * @return string
      */
@@ -549,19 +549,21 @@ class autohelper {
             $ffmpegpath .= 'ffmpeg';
         }
 
-        return escapeshellarg($ffmpegpath);
+        return $ffmpegpath;
     }
 
     /**
      * Build the command of ffmpeg.
      *
-     * Fetch the ffmpeg cli path and appends the command.
+     * Fetch the ffmpeg program path (admin_setting_configexecutable) and append the command.
+     * The program path is passed through escapeshellarg(); every argument in $cmd is
+     * escaped by the caller.
      *
      * @param string $cmd
      * @return string
      */
     protected static function build_ffmpeg_cmd($cmd) {
-        $path = self::get_ffmpeg_path();
+        $path = escapeshellarg(self::get_ffmpeg_path());
 
         return $path . " " . $cmd;
     }

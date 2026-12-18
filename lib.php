@@ -306,26 +306,29 @@ function slides_get_slidetype_pluginnames() {
  * @return string
  */
 function slides_output_fragment_get_slides_list($args) {
-    if ($args['cmid']) {
-        return \mod_slides\helper::get_slides_list($args['cmid']);
-    }
-    throw new moodle_exception('invalidcoursemodule', 'slides');
+    [, $cm] = \mod_slides\helper::get_cm_from_context($args['context']);
+    require_capability('mod/slides:viewslideeditor', $args['context']);
+
+    return \mod_slides\helper::get_slides_list($cm->id);
 }
 
 /**
  * Prepare the next available chapters to users view after the chapter completed.
  *
  * @param array $args
- * @return void
+ * @return string
  */
 function mod_slides_output_fragment_load_next_slide($args) {
     global $PAGE;
 
-     [$course, $cm] = get_course_and_cm_from_cmid($args['cmid'], 'slides');
-    $currentslideinstanceid = $args['currentslide'];
+    // The activity always comes from the checked context, never from the browser.
+    [$course, $cm] = \mod_slides\helper::get_cm_from_context($args['context']);
+    require_capability('mod/slides:view', $args['context']);
+
+    $currentslide = \mod_slides\helper::require_slide_in_activity((int) $args['currentslide'], $cm->instance);
 
     // Render the page view of the slides.
-    $nextslide = mod_slides\helper::get_next_slide($currentslideinstanceid);
+    $nextslide = mod_slides\helper::get_next_slide($currentslide->id);
 
     // No further slide (the current one is the last): return nothing rather than
     // trying to render an empty slide, which previously threw "slide - notfound"
@@ -346,19 +349,21 @@ function mod_slides_output_fragment_load_next_slide($args) {
 /**
  * Load the next item for the slide.
  *
- * @param [type] $args
- * @return void
+ * @param array $args
+ * @return string
  */
 function mod_slides_output_fragment_load_next_listeitem($args) {
-    global $PAGE, $DB;
+    global $PAGE;
 
-     [$course, $cm] = get_course_and_cm_from_cmid($args['cmid'], 'slides');
-    $slideinstanceid = $args['slideinstanceid'];
-    $index = $args['index'];
+    [$course, $cm] = \mod_slides\helper::get_cm_from_context($args['context']);
+    require_capability('mod/slides:view', $args['context']);
+
+    $slide = \mod_slides\helper::require_slide_in_activity((int) $args['slideinstanceid'], $cm->instance);
+    if ($slide->status != \mod_slides\slideinstance::STATUS_ENABLE) {
+        return '';
+    }
 
     // Render the page view of the slides.
-    // $nextslide = mod_slides\helper::get_slide_from_instance($slideinstanceid, $cm->id);.
-    $slide = $DB->get_record('slides_slide', ['id' => $slideinstanceid]);
     $slideswidget = new mod_slides\widget($cm, $course);
     $result = $slideswidget->render_slides([$slide], true);
     $js = $slideswidget->jsdata;
@@ -369,63 +374,65 @@ function mod_slides_output_fragment_load_next_listeitem($args) {
 }
 
 /**
- * Fragment output to load the list of slides to insert.
+ * Fragment output to delete a slide of this activity.
  *
- * @param array $args Context and cmid.
- * @return string
+ * @param array $args Context, slide type and slide instance id.
+ * @return string|false
  */
 function slides_output_fragment_delete_slide($args) {
-    global $DB;
-
+    [, $cm] = \mod_slides\helper::get_cm_from_context($args['context']);
     require_capability('mod/slides:viewslideeditor', $args['context']);
 
-    $slideshortname = $args['slideshortname'];
-    $slideinstanceid = $args['slideinstanceid'];
-    $cmid = $args['cmid'];
+    $slide = \mod_slides\helper::require_slide_in_activity((int) $args['slideinstanceid'], $cm->instance);
 
-    $slideobj = \mod_slides\slide_editor::get_slide($slideshortname, $cmid);
+    $slideobj = \mod_slides\slide_editor::get_slide($slide->slidetype, $cm->id);
     if ($args['action'] == 'delete') {
-        return ($slideobj->delete_slide($slideinstanceid)) ? "" : false;
+        return ($slideobj->delete_slide($slide->id)) ? "" : false;
     }
+    return '';
 }
 
 /**
- * Fragment output to load the list of elements to insert.
+ * Fragment output to show or hide a slide of this activity.
  *
- * @param array $args Context and cmid.
+ * @param array $args Context, slide instance id and status.
  * @return string
  */
 function slides_output_fragment_update_visibility($args) {
-    if (isset($args['context']) && !empty($args['cmid'])) {
-        require_capability('mod/slides:viewslideeditor', $args['context']);
+    [, $cm] = \mod_slides\helper::get_cm_from_context($args['context']);
+    require_capability('mod/slides:viewslideeditor', $args['context']);
 
-        $slideshortname = $args['slideshortname'];
-        $slideinstanceid = $args['slideinstanceid'];
+    $slide = \mod_slides\helper::require_slide_in_activity((int) $args['slideinstanceid'], $cm->instance);
 
-        $slideobj = \mod_slides\slide_editor::get_slide($slideshortname, $args['cmid']);
-        $slideobj->update_visibility($args['slideinstanceid'], $args['status']);
-    }
+    $slideobj = \mod_slides\slide_editor::get_slide($slide->slidetype, $cm->id);
+    $status = in_array((string) ($args['status'] ?? ''), ['1', 'true'], true) ? 1 : 0;
+    $slideobj->update_visibility($slide->id, $status);
+    return '';
 }
+
 /**
- * Update the slides order.
+ * Update the slides order. Only slides of this activity are reordered.
  *
  * @param array $args
- * @return void
+ * @return string
  */
 function slides_output_fragment_update_slides_order($args) {
     global $DB;
 
-    if (isset($args['context']) && !empty($args['cmid'])) {
-        $slides = $args['slides'];
+    [, $cm] = \mod_slides\helper::get_cm_from_context($args['context']);
+    require_capability('mod/slides:viewslideeditor', $args['context']);
 
-        require_capability('mod/slides:viewslideeditor', $args['context']);
-
-        $slides = explode(',', $slides);
-        foreach ($slides as $order => $slideid) {
-            $order++;
-            $DB->set_field('slides_slide', 'sortorder', $order, ['id' => $slideid]);
-        }
+    $slideids = array_filter(array_map('intval', explode(',', (string) ($args['slides'] ?? ''))));
+    foreach ($slideids as $slideid) {
+        \mod_slides\helper::require_slide_in_activity($slideid, $cm->instance);
     }
+
+    $order = 0;
+    foreach ($slideids as $slideid) {
+        $order++;
+        $DB->set_field('slides_slide', 'sortorder', $order, ['id' => $slideid, 'slidesid' => $cm->instance]);
+    }
+    return '';
 }
 
 /**
@@ -433,15 +440,16 @@ function slides_output_fragment_update_slides_order($args) {
  *
  * @param array $args
  *
- * @return string
+ * @return string|false
  */
 function slides_output_fragment_split_content($args) {
-    global $CFG;
-
     $context = $args['context'];
     if ($context->contextlevel !== CONTEXT_MODULE || empty($args['content'])) {
         return false;
     }
+    \mod_slides\helper::get_cm_from_context($context);
+    require_capability('mod/slides:viewslideeditor', $context);
+
     $result = mod_slides\form\autosplit_form::split_content($args['content'], $args['slidename']);
 
     return json_encode($result);
@@ -483,13 +491,13 @@ function slides_extend_settings_navigation(settings_navigation $settings, naviga
  * @return bool false if file not found, does not return if found - just send the file
  */
 function slides_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
-    global $DB;
-
-    require_login();
-
     if ($context->contextlevel != CONTEXT_MODULE) {
         return false;
     }
+
+    // Only users who can open this activity may read its files.
+    require_course_login($course, true, $cm);
+    require_capability('mod/slides:view', $context);
 
     // Merge sub slides area files.
     $areas = \mod_slides\slide_editor::get_slides_areafiles($context->instanceid);

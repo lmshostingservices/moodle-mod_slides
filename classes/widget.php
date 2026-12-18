@@ -93,6 +93,8 @@ class widget implements \renderable, \templatable {
         $PAGE->requires->js_call_amd('mod_slides/nctslides', 'init', [
             'contextid' => $this->cmcontext->id, 'slideid' => $this->cm->instance, 'cmid' => $this->cm->id,
         ]);
+
+        $PAGE->requires->js_call_amd('mod_slides/view', 'init');
     }
 
     /**

@@ -3,6 +3,29 @@
 All notable changes to the Slides activity module. Versions use Moodle's
 10-digit `YYYYMMDDXX` format.
 
+## 2026121800 (v1.7.0) - 2026-12-18
+
+Fixes from the Moodle Marketplace review (MMRT-382). Nothing to do after upgrading.
+
+### Security
+- A teacher could hide, delete or reorder slides of another course by sending their own activity with another course's slide ids. The slide editor now takes the activity from the checked page context and refuses any slide that does not belong to it.
+- Anyone signed in could download the images and media of any Slides activity, also hidden ones. Files are now served only to users who can open that activity (course login plus mod/slides:view).
+- Saving text size and learner progress now checks that the slide belongs to the activity, and progress is only recorded for visible slides. Opening or duplicating a slide of another activity through the slide form is refused.
+- The slide types list, next slide and auto split callbacks now check the activity capability too.
+
+### Fixed
+- The slide view page raised "$ is not a function" on Boost, so the fullscreen button did nothing and videos kept playing after a slide change. The page script is now an AMD module (mod_slides/view).
+- Error messages showed placeholders: added the missing strings (cmidmissing, slidetypeinstancenofound, invalideslideparentorslidetype, slideinstancenotcreated, invaildrecord, invaildslide, slidenotfound, slidenotdeleted).
+
+### Changed
+- The slide count selects in the flip, matching and summary forms use an AMD module (mod_slides/countselect) instead of inline JavaScript.
+- The "Add slide" list, the image poster image and the video block are rendered from Mustache templates.
+- Hard-coded text moved to language strings ("Slide to auto split", the matching hint, image alt text).
+- The Google font names list ships with the plugin (fonts/googlefonts.json). Building the slide form no longer downloads it from raw.githubusercontent.com.
+- The ffmpeg program path (an admin executable setting) is passed through escapeshellarg() where the command is built.
+- Moodle boilerplate headers on all JavaScript sources. README lists requirements, ffmpeg and Google Fonts.
+- All slide types carry release 1.7.0.
+
 ## 2026120900 (v1.6.18) - 2026-12-09
 
 ### Fixed

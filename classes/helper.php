@@ -17,7 +17,6 @@
 namespace mod_slides;
 
 use stdClass;
-use html_writer;
 use mod_slides_mod_form;
 
 /**
@@ -57,6 +56,39 @@ class helper {
     }
 
     /**
+     * Get the course and Slides course module of a checked module context.
+     *
+     * Callbacks take the activity from the context the fragment API has already
+     * validated, never from an id sent by the browser.
+     *
+     * @param \context $context
+     * @return array [$course, $cm]
+     */
+    public static function get_cm_from_context($context): array {
+        if (!$context instanceof \context_module) {
+            throw new \moodle_exception('invalidcoursemodule', 'mod_slides');
+        }
+        return get_course_and_cm_from_cmid($context->instanceid, 'slides');
+    }
+
+    /**
+     * Return a slide record only when it belongs to the given Slides activity.
+     *
+     * @param int $slideinstanceid Slide id (slides_slide.id).
+     * @param int $slidesid Slides activity instance id.
+     * @return stdClass The slide record.
+     */
+    public static function require_slide_in_activity(int $slideinstanceid, int $slidesid): stdClass {
+        global $DB;
+
+        $slide = $DB->get_record('slides_slide', ['id' => $slideinstanceid, 'slidesid' => $slidesid]);
+        if (!$slide) {
+            throw new \moodle_exception('slidenotinactivity', 'mod_slides');
+        }
+        return $slide;
+    }
+
+    /**
      * Get list of available slides for the modal to insert.
      *
      * @param int $cmid course module id.
@@ -66,7 +98,9 @@ class helper {
 
         $plugins = \core_plugin_manager::instance()->get_installed_plugins('slidetype');
 
-        $li = [];
+        global $OUTPUT;
+
+        $types = [];
         foreach ($plugins as $plugin => $version) {
             $slideobj = self::get_slide($plugin, $cmid, IGNORE_MISSING);
 
@@ -79,19 +113,17 @@ class helper {
             }
 
             $info = $slideobj::info();
-            $description = html_writer::span($info->description, 'slide-description');
-            $name = html_writer::span($info->name, 'slide-name');
-
-            $li[$slideobj::LISTORDER] = html_writer::tag(
-                'li',
-                $info->icon . $name,
-                ['data-slidetype' => $info->shortname, 'class' => 'slide-item']
-            );
+            $types[$slideobj::LISTORDER] = [
+                'shortname' => $info->shortname,
+                'name' => $info->name,
+                'icon' => $info->icon,
+                'description' => $info->description,
+            ];
         }
 
-        ksort($li); // Sort by the weight of plugin.
+        ksort($types); // Sort by the weight of plugin.
 
-        return html_writer::tag('ul', implode('', $li), ['class' => 'slides-list']);
+        return $OUTPUT->render_from_template('mod_slides/slidetypes_list', ['types' => array_values($types)]);
     }
 
     /**
